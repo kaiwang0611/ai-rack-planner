@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="dark">
+<html lang="zh-Hant" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -5514,7 +5514,8 @@ function createInitialState() {
           showThermal: !!parsed.showThermal,
           showTopology: parsed.showTopology !== undefined ? parsed.showTopology : true,
           uNumbering: parsed.uNumbering || 'bottom_up', // 'bottom_up' | 'top_down'
-          theme: parsed.theme || 'dark',
+          theme: parsed.themeUserSet && parsed.theme ? parsed.theme : 'light',
+          themeUserSet: !!parsed.themeUserSet,
           inspectorScope: 'pod', // 'pod' | 'rack'
           centerMode: 'rack2d', // 'rack2d' | 'network' | '3d'
           view3d: null, // null | { type: 'rack', rackId } | { type: 'component', assetId }
@@ -5540,7 +5541,8 @@ function createInitialState() {
     showThermal: false,
     showTopology: true,
     uNumbering: 'bottom_up',
-    theme: 'dark',
+    theme: 'light',
+    themeUserSet: false,
     inspectorScope: 'pod',
     centerMode: 'rack2d',
     view3d: null,
@@ -5602,6 +5604,7 @@ class Store {
           showTopology: this.state.showTopology,
           uNumbering: this.state.uNumbering,
           theme: this.state.theme,
+          themeUserSet: !!this.state.themeUserSet,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(persist));
       } catch (e) {
@@ -12036,7 +12039,7 @@ function initApp() {
 
     topbarEl.querySelector('#toggleThemeBtn')?.addEventListener('click', () => {
       const next = store.getState().theme === 'dark' ? 'light' : 'dark';
-      store.setUI({ theme: next });
+      store.setUI({ theme: next, themeUserSet: true });
       showToast(next === 'light' ? '已切換為淺色工程藍圖模式' : '已切換為深色專業工作站模式');
     });
 
