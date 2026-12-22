@@ -577,7 +577,8 @@ html, body {
 .leg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
 .leg-line { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
 .leg-line.spine { background: #3b82f6; }
-.leg-line.optics { background: #38bdf8; }
+.leg-line.optics { background: #0284c7; }
+.leg-line.frontend { background: #0d9488; }
 .leg-line.aec { background: #fb923c; }
 .leg-line.cpo { background: #22c55e; }
 .leg-line.scaleup { background: #a855f7; }
@@ -1604,7 +1605,7 @@ html, body {
 const VENDOR_THEMES = {
   Broadcom:      { accent: '#cc092f', accentLight: '#cc092f', bg: '#2c0d10', label: 'Broadcom' },
   NVIDIA:        { accent: '#76b900', accentLight: '#5a8f00', bg: '#13260b', label: 'NVIDIA' },
-  AMD:           { accent: '#ef4444', accentLight: '#dc2626', bg: '#2c0f18', label: 'AMD' },
+  AMD:           { accent: '#111827', accentLight: '#111827', accentDarkText: '#e2e8f0', bg: '#18181b', label: 'AMD' },
   Google:        { accent: '#4285f4', accentLight: '#1a73e8', bg: '#0c2438', label: 'Google TPU' },
   Cisco:         { accent: '#049fd9', accentLight: '#0076a8', bg: '#0a2530', label: 'Cisco' },
   Arista:        { accent: '#2563eb', accentLight: '#16325b', bg: '#0e1f3d', label: 'Arista' },
@@ -1614,6 +1615,7 @@ const VENDOR_THEMES = {
   Meta:          { accent: '#0081fb', accentLight: '#0064e0', bg: '#0c1f3d', label: 'Meta' },
   Microsoft:     { accent: '#00a4ef', accentLight: '#0078d4', bg: '#0d2238', label: 'Microsoft' },
   Huawei:        { accent: '#cf0a2c', accentLight: '#b91c1c', bg: '#2c0d14', label: 'Huawei' },
+  Marvell:       { accent: '#b8860b', accentLight: '#9a6b06', bg: '#1f1a0d', label: 'Marvell' },
   Ampere:        { accent: '#e11d48', accentLight: '#be123c', bg: '#24121c', label: 'Ampere' },
   'Open/OCP':    { accent: '#78be20', accentLight: '#4d7c0f', bg: '#102412', label: 'OCP ORv3' },
   Custom:        { accent: '#a855f7', accentLight: '#7e22ce', bg: '#261238', label: 'Custom' },
@@ -1653,6 +1655,9 @@ const PATHS = {
 
   // Official Huawei 8-Petal Emblem (Simple Icons exact 24x24 path)
   huawei: 'M3.67 6.14S1.82 7.91 1.72 9.78v.35c.08 1.51 1.22 2.4 1.22 2.4 1.83 1.79 6.26 4.04 7.3 4.55 0 0 .06.03.1-.01l.02-.04v-.04C7.52 10.8 3.67 6.14 3.67 6.14zM9.65 18.6c-.02-.08-.1-.08-.1-.08l-7.38.26c.8 1.43 2.15 2.53 3.56 2.2.96-.25 3.16-1.78 3.88-2.3.06-.05.04-.09.04-.09zm.08-.78C6.49 15.63.21 12.28.21 12.28c-.15.46-.2.9-.21 1.3v.07c0 1.07.4 1.82.4 1.82.8 1.69 2.34 2.2 2.34 2.2.7.3 1.4.31 1.4.31.12.02 4.4 0 5.54 0 .05 0 .08-.05.08-.05v-.06c0-.03-.03-.05-.03-.05zM9.06 3.19a3.42 3.42 0 00-2.57 3.15v.41c.03.6.16 1.05.16 1.05.66 2.9 3.86 7.65 4.55 8.65.05.05.1.03.1.03a.1.1 0 00.06-.1c1.06-10.6-1.11-13.42-1.11-13.42-.32.02-1.19.23-1.19.23zm8.299 2.27s-.49-1.8-2.44-2.28c0 0-.57-.14-1.17-.22 0 0-2.18 2.81-1.12 13.43.01.07.06.08.06.08.07.03.1-.03.1-.03.72-1.03 3.9-5.76 4.55-8.64 0 0 .36-1.4.02-2.34zm-2.92 13.07s-.07 0-.09.05c0 0-.01.07.03.1.7.51 2.85 2 3.88 2.3 0 0 .16.05.43.06h.14c.69-.02 1.9-.37 3-2.26l-7.4-.25zm7.83-8.41c.14-2.06-1.94-3.97-1.94-3.98 0 0-3.85 4.66-6.67 10.8 0 0-.03.08.02.13l.04.01h.06c1.06-.53 5.46-2.77 7.28-4.54 0 0 1.15-.93 1.21-2.42zm1.52 2.14s-6.28 3.37-9.52 5.55c0 0-.05.04-.03.11 0 0 .03.06.07.06 1.16 0 5.56 0 5.67-.02 0 0 .57-.02 1.27-.29 0 0 1.56-.5 2.37-2.27 0 0 .73-1.45.17-3.14z',
+
+  // Official Marvell Technology Squared-M Emblem (Wikimedia Commons exact 288x288 vector path)
+  marvell: 'M111.9,111.1l30.1,30.8c0.7,0.7,1.4,1.1,2,1.1c0.6,0,1.3-0.4,2-1.1l30.1-30.8c0.7-0.7,1.1-1.4,1.1-2c0-1-0.5-1.4-1.6-1.4h-63.1c-1.1,0-1.6,0.5-1.6,1.4C110.8,109.7,111.2,110.4,111.9,111.1zM288,1.6c0-1.1-0.5-1.6-1.5-1.6c-0.6,0-1.2,0.3-1.8,0.9l-24.7,25v236l24.7,25.2c0.6,0.6,1.2,0.9,1.8,0.9c1,0,1.5-0.5,1.5-1.6V1.6zM0,286.4c0,1.1,0.5,1.6,1.5,1.6c0.6,0,1.2-0.3,1.8-0.9l24.7-25.2v-236L3.3,0.9C2.7,0.3,2,0,1.5,0C0.5,0,0,0.5,0,1.6V286.4zM64.2,62.8h159.7L246.3,40c0.6-0.6,0.9-1.2,0.9-1.8c0-1-0.5-1.5-1.6-1.5H42.4c-1.1,0-1.6,0.5-1.6,1.5c0,0.6,0.3,1.2,0.9,1.8L64.2,62.8zM41.7,248c-0.6,0.6-0.9,1.2-0.9,1.8c0,1,0.5,1.4,1.6,1.4h203.1c1.1,0,1.6-0.5,1.6-1.4c0-0.6-0.3-1.2-0.9-1.8l-22.4-22.8H64.2L41.7,248zM211.8,213c0.6,0.6,1.2,0.9,1.8,0.9c1,0,1.4-0.5,1.4-1.6V75.7c0-1.1-0.5-1.6-1.4-1.6c-0.6,0-1.2,0.3-1.8,0.9l-23.4,23.8v90.5L211.8,213zM99.6,189.2V98.8L76.2,75c-0.6-0.6-1.2-0.9-1.8-0.9c-1,0-1.4,0.6-1.4,1.6v136.6c0,1.1,0.5,1.6,1.4,1.6c0.6,0,1.2-0.3,1.8-0.9L99.6,189.2z',
 };
 
 // Cisco official symmetric 9-bar Golden Gate Bridge coordinates in 24x24
@@ -1753,6 +1758,14 @@ function logoInnerShapes(vendor) {
         <rect x="0.5" y="0.5" width="23" height="23" rx="4.5" fill="#ffffff"/>
         <g transform="translate(2.4, 2.4) scale(0.8)">
           <path d="${PATHS.huawei}" fill="#cf0a2c"/>
+        </g>
+      `;
+
+    case 'Marvell':
+      return `
+        <rect x="0.5" y="0.5" width="23" height="23" rx="4.5" fill="#ffffff"/>
+        <g transform="translate(3, 3) scale(0.0625)">
+          <path d="${PATHS.marvell}" fill="#000000"/>
         </g>
       `;
 
@@ -1887,6 +1900,11 @@ function drawVendorLogoCanvas(ctx, vendor, x, y, size = 32) {
     ctx.beginPath(); ctx.roundRect(0.5, 0.5, 23, 23, 4.5); ctx.fillStyle = '#ffffff'; ctx.fill();
     ctx.save(); ctx.translate(2.4, 2.4); ctx.scale(0.8, 0.8);
     fillPath(PATHS.huawei, '#cf0a2c');
+    ctx.restore();
+  } else if (vendor === 'Marvell') {
+    ctx.beginPath(); ctx.roundRect(0.5, 0.5, 23, 23, 4.5); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.save(); ctx.translate(3, 3); ctx.scale(0.0625, 0.0625);
+    fillPath(PATHS.marvell, '#000000');
     ctx.restore();
   } else if (vendor === 'Arista') {
     ctx.beginPath(); ctx.roundRect(0.5, 0.5, 23, 23, 4.5); ctx.fillStyle = '#16325b'; ctx.fill();
@@ -2707,17 +2725,17 @@ const INITIAL_ASSETS = [
     acceleratorId: 'acc-aws-trn3',
     acceleratorCount: 4,
     nicId: 'nic-aws-nitro-efa',
-    nicCount: 4,
-    overheadPowerW: 330,
+    nicCount: 2,
+    overheadPowerW: 360,
     liquidSharePct: 86,
-    nicPorts: 8,
+    nicPorts: 4,
     nicSpeedG: 400,
     scaleOutFabric: 'eth',
     scaleUpLinks: 8,
     scaleUpFabric: 'pcie6',
     scaleUpProtocol: 'PCIe Gen6 / NeuronLink v4',
-    unitCostUsd: 122000,
-    description: '2OU 液冷 AWS Trainium3 節點，4× Trainium3 + 4× AWS Nitro v6 / EFA v4 網路卡。',
+    unitCostUsd: 118000,
+    description: '2OU 液冷 AWS Trainium3 節點，4× Trainium3 + 2× AWS Nitro v6 / EFA v4 雙埠卡 (4×400G = 1.6 Tbps)。',
     isCustom: false,
   },
   {
@@ -3212,6 +3230,58 @@ const INITIAL_ASSETS = [
     isCustom: false,
   },
   {
+    id: 'sw-marvell-t100-2ou',
+    name: 'Marvell Teralynx T100 (102.4T · 400ns AI Switch)',
+    shortName: 'Marvell Teralynx T100',
+    category: 'switch_eth',
+    vendor: 'Marvell',
+    formFactor: '21in_ORv3',
+    uHeight: 2,
+    weightKg: 23,
+    powerW: 2550,
+    liquidSharePct: 75,
+    switchSpec: {
+      chipset: 'Marvell Teralynx T100 (102.4T Monolithic · 200G SerDes)',
+      bandwidthTbps: 102.4,
+      ports: 128,
+      portSpeedG: 800,
+      role: 'scale_out',
+      fabricType: 'eth',
+      cpoOptics: false,
+      latencyNs: 400,
+      protocol: '128×800G / 64×1.6T OSFP · <420ns Low-Latency AI Ethernet',
+    },
+    unitCostUsd: 76000,
+    description: 'Marvell 單晶片全光罩 102.4T 旗艦 AI 乙太網路交換機，整合 512 通道 200G PAM4 SerDes，持續延遲 <420ns，原生支援 SONiC 與 AI Scale-Out/Scale-Up。',
+    isCustom: false,
+  },
+  {
+    id: 'sw-marvell-tl10-2ou',
+    name: 'Marvell Teralynx 10 (51.2T · 64×800G Programmable)',
+    shortName: 'Marvell Teralynx 10',
+    category: 'switch_eth',
+    vendor: 'Marvell',
+    formFactor: '21in_ORv3',
+    uHeight: 2,
+    weightKg: 19,
+    powerW: 1380,
+    liquidSharePct: 0,
+    switchSpec: {
+      chipset: 'Marvell Teralynx 10 (98TX9180 · 5nm)',
+      bandwidthTbps: 51.2,
+      ports: 64,
+      portSpeedG: 800,
+      role: 'scale_out',
+      fabricType: 'eth',
+      cpoOptics: false,
+      latencyNs: 500,
+      protocol: '64×800G / 128×400G · P4 Flashlight INT / SONiC',
+    },
+    unitCostUsd: 39000,
+    description: 'Marvell 5nm 可程式化 51.2T 低延遲乙太網路交換機（64×800GbE / 128×400GbE），內建 Teralynx Flashlight P4 INT 遙測，支援開放 SONiC 生態。',
+    isCustom: false,
+  },
+  {
     id: 'sw-nv-nvlink6-1ou',
     name: 'NVIDIA NVLink 6 Switch Tray (Vera Rubin)',
     shortName: 'NVLink 6 Switch',
@@ -3282,6 +3352,31 @@ const INITIAL_ASSETS = [
     },
     unitCostUsd: 92000,
     description: '2OU 共封裝光學 (CPO) 102.4T 乙太網路交換機，免除交換機端可插拔光模塊，大幅降低光學功耗。',
+    isCustom: false,
+  },
+  {
+    id: 'sw-nv-sn5600-2ou',
+    name: 'NVIDIA Spectrum-4 SN5600 (51.2T · 64×800G)',
+    shortName: 'Spectrum-4 SN5600',
+    category: 'switch_eth',
+    vendor: 'NVIDIA',
+    formFactor: '21in_ORv3',
+    uHeight: 2,
+    weightKg: 23.5,
+    powerW: 1500,
+    liquidSharePct: 0,
+    switchSpec: {
+      chipset: 'NVIDIA Spectrum-4 (51.2T · 4nm)',
+      bandwidthTbps: 51.2,
+      ports: 64,
+      portSpeedG: 800,
+      role: 'scale_out',
+      fabricType: 'eth',
+      cpoOptics: false,
+      protocol: '64×800G OSFP · Spectrum-X RoCEv2 / Ethernet',
+    },
+    unitCostUsd: 44000,
+    description: '2U/2OU NVIDIA Spectrum-4 旗艦可插拔乙太網路交換機，64×800GbE OSFP（可拆 128×400G），適用於 Spectrum-X AI 後端、BlueField DPU 前台與高速儲存網路。',
     isCustom: false,
   },
   {
@@ -3682,6 +3777,7 @@ function buildVeraRubinRack(id, name) {
     p('sw-nv-spectrum6-cpo-2ou', 42, 'SPEC6-CPO-1'),
     p('sw-nv-spectrum6-cpo-2ou', 44, 'SPEC6-CPO-2'),
     p('sw-oob-mgmt-1ou', 46, 'OOB-MGMT'),
+    p('sw-nv-sn5600-2ou', 47, 'SN5600-FE-STOR'),
   );
   return {
     id, name, role: 'Vera Rubin NVL72', standard: '21in_ORv3', totalU: 48,
@@ -3709,8 +3805,37 @@ function buildNVQuantumNetworkRack(id, name) {
       p('sw-nv-qx800-2ou', 24, 'QX800-LEAF-2'),
       p('sw-nv-qx800-2ou', 26, 'QX800-SPINE-1'),
       p('sw-nv-qx800-2ou', 28, 'QX800-SPINE-2'),
-      p('sw-oob-mgmt-1ou', 32, 'OOB-CORE-1'),
-      p('sw-oob-mgmt-1ou', 33, 'OOB-CORE-2'),
+      p('sw-nv-sn5600-2ou', 31, 'SN5600-FE-STOR'),
+      p('sw-oob-mgmt-1ou', 34, 'OOB-CORE-1'),
+      p('sw-oob-mgmt-1ou', 35, 'OOB-CORE-2'),
+    ],
+  };
+}
+
+function buildNVSpectrumNetworkRack(id, name) {
+  return {
+    id, name, role: 'Spectrum-X Ethernet & Head', standard: '21in_ORv3', totalU: 48,
+    maxPowerKW: 65, maxWeightKg: 1450, maxAirCoolingKW: 30,
+    placements: [
+      p('cool-row-manifold-2ou', 1, 'Row CDU Manifold'),
+      p('pwr-orv3-33kw-1ou', 3, 'PWR-1'),
+      p('pwr-orv3-33kw-1ou', 4, 'PWR-2'),
+      p('pwr-orv3-bbu-1ou', 5, 'BBU-1'),
+      p('srv-nvme-storage-2ou', 7, 'STOR-NVME-1'),
+      p('srv-nvme-storage-2ou', 9, 'STOR-NVME-2'),
+      p('srv-nvme-storage-2ou', 11, 'STOR-NVME-3'),
+      p('srv-cpu-epyc-2ou', 14, 'HEAD-EPYC-1'),
+      p('srv-cpu-epyc-2ou', 16, 'HEAD-EPYC-2'),
+      p('srv-cpu-epyc-2ou', 18, 'HEAD-EPYC-3'),
+      p('misc-cable-1ou', 21, 'Spectrum-X Optical Patch'),
+      p('sw-nv-sn5600-2ou', 22, 'SN5600-LEAF-1'),
+      p('sw-nv-sn5600-2ou', 24, 'SN5600-LEAF-2'),
+      p('sw-nv-sn5600-2ou', 26, 'SN5600-LEAF-3'),
+      p('sw-nv-sn5600-2ou', 29, 'SN5600-SPINE-1'),
+      p('sw-nv-sn5600-2ou', 31, 'SN5600-SPINE-2'),
+      p('sw-nv-sn5600-2ou', 34, 'SN5600-FE-STOR'),
+      p('sw-oob-mgmt-1ou', 37, 'OOB-CORE-1'),
+      p('sw-oob-mgmt-1ou', 38, 'OOB-CORE-2'),
     ],
   };
 }
@@ -3849,11 +3974,12 @@ function buildMetaCatalinaRack(id, name, idx) {
     p('pwr-orv3-33kw-1ou', 36, 'ORv3-33kW-T3'),
     p('pwr-orv3-bbu-1ou', 37, 'ORv3-BBU-2'),
     p('sw-meta-rmc-1ou', 38, `META-RMC-${idx}`),
-    p('sw-arista-7060x6-2ou', 39, 'ARISTA-7060X6-FE'),
+    p('sw-arista-7060x6-2ou', 39, 'ARISTA-7060X6-AI'),
+    p('sw-brcm-th5-1ou', 41, 'META-FE-STOR-SW'),
   );
   return {
     id, name, role: 'Meta Catalina ORv3 HPR', standard: '21in_ORv3', totalU: 48,
-    maxPowerKW: 140, maxWeightKg: 1850, maxAirCoolingKW: 30, placements,
+    maxPowerKW: 145, maxWeightKg: 1850, maxAirCoolingKW: 30, placements,
   };
 }
 
@@ -3876,6 +4002,7 @@ function buildMsftMaia200Rack(id, name, idx) {
     p('sw-cisco-g300-2ou', 43, 'ATL-T2-G300-1'),
     p('sw-cisco-g300-2ou', 45, 'ATL-T2-G300-2'),
     p('sw-oob-mgmt-1ou', 47, 'OOB-MGMT'),
+    p('sw-brcm-th5-1ou', 48, 'AZURE-FE-STOR'),
   );
   return {
     id, name, role: 'Azure Maia 200 ATL', standard: '21in_ORv3', totalU: 48,
@@ -3969,12 +4096,13 @@ const PRESETS = [
             p('srv-open-sue-2ou', 17, 'XPU-N05'),
             p('sw-brcm-pex90144-1ou', 19, 'PEX90144-1'), p('sw-brcm-pex90144-1ou', 20, 'PEX90144-2'),
             p('sw-brcm-pex90144-1ou', 21, 'PEX90144-3'), p('sw-brcm-pex90144-1ou', 22, 'PEX90144-4'),
-            p('srv-open-sue-2ou', 23, 'XPU-N06'), p('srv-open-sue-2ou', 25, 'XPU-N07'),
-            p('srv-open-sue-2ou', 27, 'XPU-N08'), p('srv-open-sue-2ou', 29, 'XPU-N09'),
-            p('srv-open-sue-2ou', 31, 'XPU-N10'),
-            p('sw-arista-7060x6-2ou', 33, 'ARISTA-7060X6'),
-            p('srv-cpu-epyc-2ou', 35, 'EPYC-HEAD-1'),
-            p('sw-oob-mgmt-1ou', 37, 'OOB-MGMT'),
+            p('sw-brcm-pex90144-1ou', 23, 'PEX90144-5'),
+            p('srv-open-sue-2ou', 24, 'XPU-N06'), p('srv-open-sue-2ou', 26, 'XPU-N07'),
+            p('srv-open-sue-2ou', 28, 'XPU-N08'), p('srv-open-sue-2ou', 30, 'XPU-N09'),
+            p('srv-open-sue-2ou', 32, 'XPU-N10'),
+            p('sw-arista-7060x6-2ou', 34, 'ARISTA-7060X6'),
+            p('srv-cpu-epyc-2ou', 36, 'EPYC-HEAD-1'),
+            p('sw-oob-mgmt-1ou', 38, 'OOB-MGMT'),
           ],
         },
         {
@@ -4021,6 +4149,7 @@ const PRESETS = [
           p('sw-arista-7060x6-2ou', 35, 'ARISTA-7060X6'),
           p('srv-cpu-xeon-2ou', 37, `XEON6-HEAD-${idx}`),
           p('sw-oob-mgmt-1ou', 39, 'OOB-MGMT'),
+          p('sw-brcm-th5-1ou', 40, 'FE-STOR-SW'),
         ],
       })),
     }),
@@ -4058,12 +4187,12 @@ const PRESETS = [
     group: 'NVIDIA 陣營 (MGX / ORv3)',
     name: '1. NVIDIA GB200 NVL72 (2 計算櫃 + 1 網路櫃 · 144× B200)',
     shortName: '1. NVIDIA GB200 NVL72 (3R)',
-    description: '標準 48U MGX/ORv3 GB200 NVL72 雙櫃（18 Compute + 9 NVLink 5 居中）搭配中央 Broadcom TH6 / EPYC Head 網路櫃。',
+    description: '標準 48U MGX/ORv3 GB200 NVL72 雙櫃（18 Compute + 9 NVLink 5 居中）搭配中央 NVIDIA Spectrum-4 SN5600 (Spectrum-X) 網路與儲存櫃。',
     build: () => ({
-      projectName: 'NVIDIA GB200 NVL72 Pod (144× B200 · 3 Racks)',
+      projectName: 'NVIDIA GB200 NVL72 Pod + Spectrum-X (144× B200 · 3 Racks)',
       racks: [
         buildGB200ComputeRack('rack-1', 'R01 · GB200 NVL72-A'),
-        buildBroadcomFabricHeadRack('rack-2', 'R02 · Fabric & Head'),
+        buildNVSpectrumNetworkRack('rack-2', 'R02 · Spectrum-X & Head'),
         buildGB200ComputeRack('rack-3', 'R03 · GB200 NVL72-B'),
       ],
     }),
@@ -4102,9 +4231,9 @@ const PRESETS = [
     group: 'NVIDIA 陣營 (MGX / ORv3)',
     name: '4. NVIDIA HGX B200 8-GPU 企業通用雙櫃 (42U 19" EIA · 64× B200)',
     shortName: '4. HGX B200 8U 通用櫃 (2R)',
-    description: '標準 42U 19" EIA 企業機櫃：每櫃 4× 8U HGX B200 (32 GPU) ＋ 2× Broadcom TH5 800G ToR 交換機。',
+    description: '標準 42U 19" EIA 企業機櫃：每櫃 4× 8U HGX B200 (32 GPU) ＋ NVIDIA Spectrum-4 SN5600 (AI 後端與前台/儲存雙平面)。',
     build: () => ({
-      projectName: 'NVIDIA HGX B200 8U Enterprise Cluster (2× 42U 19" EIA)',
+      projectName: 'NVIDIA HGX B200 8U Enterprise Cluster + Spectrum-4 (2× 42U 19" EIA)',
       racks: [1, 2].map((idx) => ({
         id: `rack-hgx-${idx}`, name: `R0${idx} · HGX B200 19"-${idx}`, role: 'HGX 8-GPU Standard',
         standard: '19in', totalU: 42, maxPowerKW: 65, maxWeightKg: 1400, maxAirCoolingKW: 35,
@@ -4116,9 +4245,9 @@ const PRESETS = [
           p('srv-nv-hgx-b200-8u', 13, `HGX-B200-${idx}2`),
           p('srv-nv-hgx-b200-8u', 21, `HGX-B200-${idx}3`),
           p('srv-nv-hgx-b200-8u', 29, `HGX-B200-${idx}4`),
-          p('sw-brcm-th5-1ou', 38, 'TOR-TH5-A'),
-          p('sw-brcm-th5-1ou', 39, 'TOR-TH5-B'),
-          p('sw-oob-mgmt-1ou', 40, 'OOB-MGMT'),
+          p('sw-nv-sn5600-2ou', 37, 'SN5600-AI-LEAF'),
+          p('sw-nv-sn5600-2ou', 39, 'SN5600-FE-STOR'),
+          p('sw-oob-mgmt-1ou', 41, 'OOB-MGMT'),
         ],
       })),
     }),
@@ -4160,6 +4289,7 @@ const PRESETS = [
           p('sw-brcm-j3ai-2ou', 37, 'BRCM-J3AI-1'), p('sw-brcm-j3ai-2ou', 39, 'BRCM-J3AI-2'),
           p('srv-nvme-storage-2ou', 41, `NVME-STOR-${idx}`),
           p('sw-oob-mgmt-1ou', 43, 'OOB-MGMT'),
+          p('sw-brcm-th5-1ou', 44, 'FE-STOR-SW'),
         ],
       })),
     }),
@@ -4388,6 +4518,37 @@ function isScaleUpCompatible(trayFabric, switchFabric) {
   return false;
 }
 
+/**
+ * Shared classifier for dedicated Front-End / Storage switches (air-gapped from AI Backend Spine).
+ */
+function isFrontEndSwitchNode(label, spec) {
+  if (spec?.switchSpec?.role === 'frontend') return true;
+  if (spec?.switchSpec?.role !== 'scale_out') return false;
+  const lblUpper = `${label || ''}`.toUpperCase();
+  return (
+    lblUpper.includes('-FE') ||
+    lblUpper.includes('FE-STOR') ||
+    lblUpper.includes('FE-LEAF') ||
+    lblUpper.includes('FRONT') ||
+    lblUpper.includes('STOR-SW')
+  );
+}
+
+/**
+ * Shared classifier so Pod BOM metrics and Network Topology Graph ALWAYS agree 100%
+ * on which AI Backend scale_out switches are Tier-1 Spine/DCI vs Tier-2 Leaf/ToR.
+ */
+function isSpineSwitchNode(label, specName, isNetworkRack, idx, rackScaleOutCount) {
+  const lblUpper = `${label || ''} ${specName || ''}`.toUpperCase();
+  if (lblUpper.includes('SPINE') || lblUpper.includes('DCI') || lblUpper.includes('JERICHO4') || lblUpper.includes('J4')) {
+    return true;
+  }
+  if (lblUpper.includes('LEAF') || lblUpper.includes('TOR') || lblUpper.includes('-FE') || lblUpper.includes('FRONT')) {
+    return false;
+  }
+  return isNetworkRack && idx >= Math.ceil(rackScaleOutCount / 2);
+}
+
 function emptyCabling() {
   return {
     scaleUpLinks: 0,
@@ -4403,6 +4564,11 @@ function emptyCabling() {
     scaleOutOptics400G: 0,
     scaleOutCpoPorts: 0,
     scaleOutFibers: 0,
+    frontEndLinks: 0,
+    frontEndAec: 0,
+    frontEndOptics800G: 0,
+    frontEndOptics400G: 0,
+    frontEndFibers: 0,
     spineUplinkOptics: 0,
     spineUplinkFibers: 0,
     oobMgmtCables: 0,
@@ -4418,7 +4584,7 @@ function emptyCabling() {
  * Computes full electrical, thermal, compute, mechanical, and network cabling
  * (AEC / DAC / Optical Transceivers / MPO Fiber / NVLink Cartridge / OOB) metrics for a single rack.
  */
-function computeRackMetrics(rack, state, podHasExternalScaleOut = false, podScaleOutHasCpo = false) {
+function computeRackMetrics(rack, state, podHasExternalScaleOut = false, podScaleOutHasCpo = false, podHasFrontEndSwitch = false) {
   let usedU = 0;
   let totalPowerKW = 0;
   let itLoadKW = 0;
@@ -4447,6 +4613,8 @@ function computeRackMetrics(rack, state, podHasExternalScaleOut = false, podScal
 
   let computeNicPorts = 0;
   let scaleOutSwitchPorts = 0;
+  let frontEndSwitchPorts = 0;
+  let frontEndDemandPorts = 0;
   let scaleUpSwitchPorts = 0;
   let mgmtSwitchPorts = 0;
   let hardwareCostUsd = 0;
@@ -4454,6 +4622,7 @@ function computeRackMetrics(rack, state, podHasExternalScaleOut = false, podScal
   const computeTrays = [];
   const scaleUpSwitches = [];
   const scaleOutSwitches = [];
+  const frontEndSwitches = [];
   let managedEndpoints = 0;
 
   const accelBreakdown = {};
@@ -4533,10 +4702,23 @@ function computeRackMetrics(rack, state, podHasExternalScaleOut = false, podScal
       computeTrays.push({ pl, spec, centerU });
     }
 
-    if (spec.nicPorts) computeNicPorts += spec.nicPorts;
+    // Separate AI Backend Scale-Out NIC ports vs Front-End/Storage plane ports
+    if (spec.nicPorts) {
+      if (podHasFrontEndSwitch && spec.category === 'compute_cpu') {
+        frontEndDemandPorts += spec.nicPorts;
+      } else {
+        computeNicPorts += spec.nicPorts;
+      }
+    }
+    if (spec.dpu && spec.dpuCount > 0) {
+      frontEndDemandPorts += spec.dpuCount * (spec.dpu.portsPerCard || 1);
+    }
 
     if (spec.switchSpec) {
-      if (spec.switchSpec.role === 'scale_out') {
+      if (isFrontEndSwitchNode(pl.label, spec)) {
+        frontEndSwitchPorts += spec.switchSpec.ports || 0;
+        frontEndSwitches.push({ pl, spec, centerU });
+      } else if (spec.switchSpec.role === 'scale_out') {
         scaleOutSwitchPorts += spec.switchSpec.ports || 0;
         scaleOutSwitches.push({ pl, spec, centerU });
       } else if (spec.switchSpec.role === 'scale_up') {
@@ -4676,37 +4858,55 @@ function computeRackMetrics(rack, state, podHasExternalScaleOut = false, podScal
     });
   }
 
+  const hasLocalFrontEnd = frontEndSwitches.length > 0;
+
   for (const ct of computeTrays) {
     const nics = ct.spec.nicPorts || 0;
     const speed = ct.spec.nicSpeedG || 800;
-    if (nics <= 0) continue;
 
-    cabling.scaleOutLinks += nics;
+    // 2a. Route Head / Storage (compute_cpu) NICs onto Front-End/Storage plane when a dedicated FE switch exists
+    if (nics > 0 && podHasFrontEndSwitch && ct.spec.category === 'compute_cpu') {
+      cabling.frontEndLinks += nics;
+      if (hasLocalFrontEnd) {
+        cabling.frontEndAec += nics;
+      } else {
+        if (speed >= 800) cabling.frontEndOptics800G += nics * 2;
+        else cabling.frontEndOptics400G += nics * 2;
+        cabling.frontEndFibers += nics;
+      }
+    } else if (nics > 0) {
+      // 2b. AI Backend Scale-Out Fabric (GPU Trays, or CPU nodes in single-plane pods)
+      cabling.scaleOutLinks += nics;
+      if (hasLocalScaleOut && !localCpo && scaleOutSwitchPorts >= computeNicPorts) {
+        cabling.scaleOutAec += nics;
+      } else if (hasLocalScaleOut || podHasExternalScaleOut) {
+        const opticsPerLink = effectiveCpo ? 1 : 2;
+        if (effectiveCpo) cabling.scaleOutCpoPorts += nics;
+        if (speed >= 1600) cabling.scaleOutOptics1600G += nics * opticsPerLink;
+        else if (speed >= 800) cabling.scaleOutOptics800G += nics * opticsPerLink;
+        else cabling.scaleOutOptics400G += nics * opticsPerLink;
+        cabling.scaleOutFibers += nics;
+      }
+    }
 
-    // If local non-CPO Scale-Out switch sits in the SAME rack with enough ports -> 800G/400G AEC!
-    // Otherwise (Cross-Rack to Network Rack, or CPO Photonics switch) -> Optical Transceivers + SMF MPO Fiber!
-    if (hasLocalScaleOut && !localCpo && scaleOutSwitchPorts >= computeNicPorts) {
-      cabling.scaleOutAec += nics;
-    } else if (hasLocalScaleOut || podHasExternalScaleOut) {
-      // Optical links: 1x transceiver at NIC side + (0 if CPO else 1x at Switch side)
-      const opticsPerLink = effectiveCpo ? 1 : 2;
-      if (effectiveCpo) cabling.scaleOutCpoPorts += nics;
-      if (speed >= 1600) cabling.scaleOutOptics1600G += nics * opticsPerLink;
-      else if (speed >= 800) cabling.scaleOutOptics800G += nics * opticsPerLink;
-      else cabling.scaleOutOptics400G += nics * opticsPerLink;
-      cabling.scaleOutFibers += nics;
+    // 2c. Dedicated Front-End DPU / IPU Cards (BlueField-3/4, Pollara 400, Intel E2100, Thor 2 FE)
+    if (ct.spec.dpu && ct.spec.dpuCount > 0 && podHasFrontEndSwitch) {
+      const dpuPorts = ct.spec.dpuCount * (ct.spec.dpu.portsPerCard || 1);
+      const dpuSpeed = ct.spec.dpu.portSpeedG || 400;
+      cabling.frontEndLinks += dpuPorts;
+      if (hasLocalFrontEnd) {
+        cabling.frontEndAec += dpuPorts;
+      } else {
+        if (dpuSpeed >= 800) cabling.frontEndOptics800G += dpuPorts * 2;
+        else cabling.frontEndOptics400G += dpuPorts * 2;
+        cabling.frontEndFibers += dpuPorts;
+      }
     }
   }
 
-  // Spine-Leaf Inter-Switch Optical Trunks inside a dedicated Network/Fabric Rack
-  if (scaleOutSwitches.length >= 3 && gpuTrays.length === 0) {
-    const leafCount = Math.floor(scaleOutSwitches.length / 2);
-    const spineCount = scaleOutSwitches.length - leafCount;
-    const uplinkPerPair = 8; // 8x 800G rail trunks per Leaf-Spine pair
-    const trunkLinks = leafCount * spineCount * uplinkPerPair;
-    cabling.spineUplinkFibers = trunkLinks;
-    cabling.spineUplinkOptics = trunkLinks * (localCpo ? 0 : 2);
-  }
+  // Spine-Leaf inter-switch optical trunks (800G OSFP-DR8 transceivers + MPO-12/16 SMF)
+  // are computed at Pod-level in computePodMetrics() using exact Spine/Leaf classification
+  // so both single-network-rack and cross-rack fabrics match the Network Layout 100%.
 
   // 3. OOB / BMC Management Cabling
   cabling.oobMgmtCables = managedEndpoints;
@@ -4736,6 +4936,8 @@ function computeRackMetrics(rack, state, podHasExternalScaleOut = false, podScal
     cabling.scaleOutOptics1600G +
     cabling.scaleOutOptics800G +
     cabling.scaleOutOptics400G +
+    cabling.frontEndOptics800G +
+    cabling.frontEndOptics400G +
     cabling.spineUplinkOptics;
 
   cabling.totalCables =
@@ -4745,24 +4947,26 @@ function computeRackMetrics(rack, state, podHasExternalScaleOut = false, podScal
     cabling.scaleUpFibers +
     cabling.scaleOutAec +
     cabling.scaleOutFibers +
+    cabling.frontEndAec +
+    cabling.frontEndFibers +
     cabling.spineUplinkFibers +
     cabling.oobMgmtCables;
 
   cabling.cablingPowerW =
     cabling.scaleOutOptics1600G * 24 +
-    (cabling.scaleOutOptics800G + cabling.scaleUpOptics + cabling.spineUplinkOptics) * 15 +
-    cabling.scaleOutOptics400G * 9 +
-    (cabling.scaleUpAec + cabling.scaleOutAec) * 7 +
+    (cabling.scaleOutOptics800G + cabling.scaleUpOptics + cabling.frontEndOptics800G + cabling.spineUplinkOptics) * 15 +
+    (cabling.scaleOutOptics400G + cabling.frontEndOptics400G) * 9 +
+    (cabling.scaleUpAec + cabling.scaleOutAec + cabling.frontEndAec) * 7 +
     cabling.scaleUpDac * 1;
 
   cabling.cablingCostUsd =
     cabling.scaleUpCartridges * 18000 +
     cabling.scaleUpDac * 160 +
-    (cabling.scaleUpAec + cabling.scaleOutAec) * 420 +
+    (cabling.scaleUpAec + cabling.scaleOutAec + cabling.frontEndAec) * 420 +
     cabling.scaleOutOptics1600G * 1850 +
-    (cabling.scaleOutOptics800G + cabling.scaleUpOptics + cabling.spineUplinkOptics) * 950 +
-    cabling.scaleOutOptics400G * 480 +
-    (cabling.scaleUpFibers + cabling.scaleOutFibers + cabling.spineUplinkFibers) * 65 +
+    (cabling.scaleOutOptics800G + cabling.scaleUpOptics + cabling.frontEndOptics800G + cabling.spineUplinkOptics) * 950 +
+    (cabling.scaleOutOptics400G + cabling.frontEndOptics400G) * 480 +
+    (cabling.scaleUpFibers + cabling.scaleOutFibers + cabling.frontEndFibers + cabling.spineUplinkFibers) * 65 +
     cabling.oobMgmtCables * 15;
 
   const totalCostUsd = hardwareCostUsd + cabling.cablingCostUsd;
@@ -4907,6 +5111,8 @@ function computeRackMetrics(rack, state, podHasExternalScaleOut = false, podScal
     totalDdrTB: totalDdrGB / 1024,
     computeNicPorts,
     scaleOutSwitchPorts,
+    frontEndSwitchPorts,
+    frontEndDemandPorts,
     scaleUpSwitchPorts,
     mgmtSwitchPorts,
     hardwareCostUsd,
@@ -4924,10 +5130,11 @@ function computeRackMetrics(rack, state, podHasExternalScaleOut = false, podScal
  * Computes aggregate Pod-wide metrics, cross-rack cabling/optics BOM, and fabric protocol checks.
  */
 function computePodMetrics(state) {
-  // Pre-scan Pod scale-out switch presence & protocol types
+  // Pre-scan Pod scale-out & dedicated Front-End/Storage switch presence & protocol types
   let podScaleOutEth = false;
   let podScaleOutIb = false;
   let podScaleOutCpo = false;
+  let podHasFrontEndSwitch = false;
   let podHasEthOnlyNic = false;
   let podHasIbOnlyNic = false;
 
@@ -4935,12 +5142,22 @@ function computePodMetrics(state) {
     for (const pl of rack.placements) {
       const a = state.assets.find((x) => x.id === pl.assetId);
       if (!a) continue;
-      if (a.switchSpec?.role === 'scale_out') {
+      if (isFrontEndSwitchNode(pl.label, a)) {
+        podHasFrontEndSwitch = true;
+      } else if (a.switchSpec?.role === 'scale_out') {
         if (a.switchSpec.fabricType === 'ib') podScaleOutIb = true;
         else podScaleOutEth = true;
         if (a.switchSpec.cpoOptics) podScaleOutCpo = true;
       }
+    }
+  }
+  for (const rack of state.racks) {
+    for (const pl of rack.placements) {
+      const a = state.assets.find((x) => x.id === pl.assetId);
+      if (!a) continue;
       const spec = resolveAssetSpecs(a, state);
+      // If Head/Storage (compute_cpu) routes onto dedicated Front-End switch, exclude it from AI Backend IB/Eth conflict check
+      if (podHasFrontEndSwitch && spec.category === 'compute_cpu') continue;
       if (spec.nicPorts > 0) {
         if (spec.scaleOutFabric === 'eth') podHasEthOnlyNic = true;
         else if (spec.scaleOutFabric === 'ib') podHasIbOnlyNic = true;
@@ -4976,6 +5193,8 @@ function computePodMetrics(state) {
 
   let computeNicPorts = 0;
   let scaleOutSwitchPorts = 0;
+  let frontEndSwitchPorts = 0;
+  let frontEndDemandPorts = 0;
   let scaleUpSwitchPorts = 0;
   let mgmtSwitchPorts = 0;
   let hardwareCostUsd = 0;
@@ -4989,7 +5208,7 @@ function computePodMetrics(state) {
   const alerts = [];
 
   for (const rack of state.racks) {
-    const rm = computeRackMetrics(rack, state, podHasAnyScaleOut, podScaleOutCpo);
+    const rm = computeRackMetrics(rack, state, podHasAnyScaleOut, podScaleOutCpo, podHasFrontEndSwitch);
     perRack[rack.id] = rm;
 
     totalUsedU += rm.usedU;
@@ -5018,6 +5237,8 @@ function computePodMetrics(state) {
 
     computeNicPorts += rm.computeNicPorts;
     scaleOutSwitchPorts += rm.scaleOutSwitchPorts;
+    frontEndSwitchPorts += rm.frontEndSwitchPorts || 0;
+    frontEndDemandPorts += rm.frontEndDemandPorts || 0;
     scaleUpSwitchPorts += rm.scaleUpSwitchPorts;
     mgmtSwitchPorts += rm.mgmtSwitchPorts;
     hardwareCostUsd += rm.hardwareCostUsd;
@@ -5041,6 +5262,58 @@ function computePodMetrics(state) {
       nicBreakdown[k] = (nicBreakdown[k] || 0) + v;
     }
     alerts.push(...rm.alerts);
+  }
+
+  // Pod-wide AI Backend Spine <-> Leaf Optical Transceivers (800G OSFP-DR8) + MPO-12/16 SMF Fiber Trunks
+  // Front-End / Storage switches are strictly air-gapped from AI Backend Spines!
+  const podSpines = [];
+  const podLeaves = [];
+  for (const rack of state.racks) {
+    const gpuCount = rack.placements.filter((pl) => {
+      const a = state.assets.find((x) => x.id === pl.assetId);
+      return a?.category === 'compute_gpu';
+    }).length;
+    const rackSo = rack.placements
+      .map((pl) => ({ pl, a: state.assets.find((x) => x.id === pl.assetId) }))
+      .filter((x) => x.a?.switchSpec?.role === 'scale_out' && !isFrontEndSwitchNode(x.pl.label, x.a));
+    const isNetRack = gpuCount === 0 && rackSo.length >= 2;
+    rackSo.forEach(({ pl, a }, idx) => {
+      const isSp = isSpineSwitchNode(pl.label || a.shortName, a.name, isNetRack, idx, rackSo.length);
+      if (isSp) podSpines.push({ rackId: rack.id, pl, a });
+      else podLeaves.push({ rackId: rack.id, pl, a });
+    });
+  }
+
+  if (podSpines.length > 0 && podLeaves.length > 0) {
+    const uplinkPerPair = 8; // 8x 800G rail trunks per compatible Spine-Leaf pair
+    let addFibers = 0;
+    let addOptics = 0;
+    let addCpoPorts = 0;
+    for (const sp of podSpines) {
+      const spFab = sp.a.switchSpec?.fabricType || 'eth';
+      const spCpo = !!sp.a.switchSpec?.cpoOptics;
+      for (const lf of podLeaves) {
+        const lfFab = lf.a.switchSpec?.fabricType || 'eth';
+        const lfCpo = !!lf.a.switchSpec?.cpoOptics;
+        // Only link protocol-compatible Spine <-> Leaf pairs (IB<->IB, Eth<->Eth)
+        if (spFab !== lfFab) continue;
+        addFibers += uplinkPerPair;
+        const opticsPerLink = (spCpo ? 0 : 1) + (lfCpo ? 0 : 1);
+        addOptics += uplinkPerPair * opticsPerLink;
+        if (spCpo) addCpoPorts += uplinkPerPair;
+        if (lfCpo) addCpoPorts += uplinkPerPair;
+      }
+    }
+    podCabling.spineUplinkFibers += addFibers;
+    podCabling.spineUplinkOptics += addOptics;
+    podCabling.scaleOutCpoPorts += addCpoPorts;
+    podCabling.totalOptics += addOptics;
+    podCabling.totalCables += addFibers;
+    const addedPowerW = addOptics * 15; // 15W per 800G OSFP-DR8 transceiver
+    const addedCostUsd = addOptics * 950 + addFibers * 65;
+    podCabling.cablingPowerW += addedPowerW;
+    podCabling.cablingCostUsd += addedCostUsd;
+    totalCostUsd += addedCostUsd;
   }
 
   // Pod-level Network Rationality Checks
@@ -5082,6 +5355,26 @@ function computePodMetrics(state) {
       rackName: 'Pod Fabric',
       title: `Scale-Out 下行埠口不足 (${computeNicPorts} NIC > ${scaleOutSwitchPorts} Switch Ports)`,
       detail: `目前收斂比 ${ratio}:1，AI 訓練叢集建議 1:1 非阻塞 Rail-Optimized 拓撲。`,
+    });
+  }
+
+  if (frontEndSwitchPorts > 0 && frontEndDemandPorts > frontEndSwitchPorts) {
+    alerts.push({
+      severity: 'warning',
+      code: 'FE_PORT_SHORTAGE',
+      rackId: null,
+      rackName: 'Front-End Fabric',
+      title: `Front-End / 儲存交換機埠數不足 (${frontEndDemandPorts} 需求 > ${frontEndSwitchPorts} 埠)`,
+      detail: `請增加 Front-End / Storage 交換機埠口以滿足全叢集 DPU、Head 與 NVMe 儲存連線需求。`,
+    });
+  } else if (frontEndSwitchPorts > 0 && frontEndDemandPorts === 0 && totalUnits > 1) {
+    alerts.push({
+      severity: 'warning',
+      code: 'ORPHAN_FE_SWITCH',
+      rackId: null,
+      rackName: 'Front-End Fabric',
+      title: `Front-End / 儲存交換機無任何下掛設備`,
+      detail: `已配置 Front-End 交換機，但叢集中尚未配置 DPU、Head 控制節點或 NVMe 儲存節點。`,
     });
   }
 
@@ -5127,6 +5420,8 @@ function computePodMetrics(state) {
     fp8TflopsPerKW,
     computeNicPorts,
     scaleOutSwitchPorts,
+    frontEndSwitchPorts,
+    frontEndDemandPorts,
     scaleUpSwitchPorts,
     mgmtSwitchPorts,
     hardwareCostUsd,
@@ -5160,8 +5455,10 @@ function getUnitNetworkDetails(rack, pl, state, podMetrics) {
   // Gather switches in this rack and across the Pod
   const rackScaleUpSw = [];
   const rackScaleOutSw = [];
+  const rackFrontEndSw = [];
   const rackMgmtSw = [];
   const podScaleOutSw = [];
+  const podFrontEndSw = [];
   const rackComputeTrays = [];
 
   for (const r of state.racks) {
@@ -5170,7 +5467,10 @@ function getUnitNetworkDetails(rack, pl, state, podMetrics) {
       if (!a) continue;
       const sp = resolveAssetSpecs(a, state);
       const item = { rack: r, pl: p, spec: sp, centerU: p.startU + (sp.uHeight - 1) / 2 };
-      if (sp.switchSpec?.role === 'scale_out') {
+      if (isFrontEndSwitchNode(p.label, sp)) {
+        podFrontEndSw.push(item);
+        if (r.id === rack.id) rackFrontEndSw.push(item);
+      } else if (sp.switchSpec?.role === 'scale_out') {
         podScaleOutSw.push(item);
         if (r.id === rack.id) rackScaleOutSw.push(item);
       }
@@ -5182,13 +5482,33 @@ function getUnitNetworkDetails(rack, pl, state, podMetrics) {
     }
   }
 
+  const podHasFe = podFrontEndSw.length > 0;
   const ports = [];
 
   if (spec.category === 'compute_gpu' || spec.category === 'compute_cpu') {
-    // 1. Scale-Out Backend NIC Ports
+    // 1. Primary NIC Ports (Head/Storage -> Front-End Plane when FE switch exists; GPU -> AI Backend Scale-Out)
     const nicCount = spec.nicPorts || 0;
     const nicSpeed = spec.nicSpeedG || 800;
-    if (nicCount > 0) {
+    const isFePrimary = podHasFe && spec.category === 'compute_cpu';
+
+    if (nicCount > 0 && isFePrimary) {
+      const localFe = rackFrontEndSw[0];
+      const targetFe = localFe || podFrontEndSw[0];
+      const sameRack = !!localFe;
+      const nicLabel = spec.nic
+        ? `${spec.nicCount}× ${spec.nic.shortName || spec.nic.name} (${nicCount}× ${nicSpeed}G · PCIe${spec.nic.pcieGen || 6})`
+        : `${nicCount}× ${nicSpeed}G OSFP`;
+      ports.push({
+        type: 'Front-End',
+        specText: nicLabel,
+        connText: `${nicCount} / ${nicCount} 前台/儲存`,
+        targetText: `${targetFe.pl.label || targetFe.spec.shortName} (${sameRack ? '同櫃' : targetFe.rack.name.split('·')[0].trim()})`,
+        mediaText: sameRack
+          ? `${nicCount}× ${nicSpeed}G OSFP AEC (同櫃銅纜)`
+          : `${nicCount * 2}× ${nicSpeed}G 光模塊 + ${nicCount}× MPO`,
+        status: 'ok',
+      });
+    } else if (nicCount > 0) {
       const localHasSw = rackScaleOutSw.length > 0;
       const localCpo = rackScaleOutSw.some((s) => s.spec.switchSpec?.cpoOptics);
       const podHasSw = podScaleOutSw.length > 0;
@@ -5239,16 +5559,26 @@ function getUnitNetworkDetails(rack, pl, state, podMetrics) {
       });
     }
 
-    // 1b. Optional Front-End DPU / Storage NIC
+    // 1b. Dedicated Front-End DPU / IPU Card (routed directly to Front-End/Storage Switch!)
     if (spec.dpu && spec.dpuCount > 0) {
       const dpuPorts = spec.dpuCount * (spec.dpu.portsPerCard || 1);
+      const dpuSpd = spec.dpu.portSpeedG || 400;
+      const localFe = rackFrontEndSw[0];
+      const targetFe = localFe || podFrontEndSw[0];
+      const sameRack = !!localFe;
       ports.push({
         type: 'Front-End',
-        specText: `${spec.dpuCount}× ${spec.dpu.shortName || spec.dpu.name} (${dpuPorts}× ${spec.dpu.portSpeedG}G)`,
-        connText: `${dpuPorts} / ${dpuPorts} 儲存/前台`,
-        targetText: 'Front-End / Storage Fabric',
-        mediaText: `${dpuPorts}× ${spec.dpu.portSpeedG}G OSFP/QSFP112`,
-        status: 'ok',
+        specText: `${spec.dpuCount}× ${spec.dpu.shortName || spec.dpu.name} (${dpuPorts}× ${dpuSpd}G)`,
+        connText: targetFe ? `${dpuPorts} / ${dpuPorts} 前台/儲存` : `0 / ${dpuPorts} 未接 FE`,
+        targetText: targetFe
+          ? `${targetFe.pl.label || targetFe.spec.shortName} (${sameRack ? '同櫃' : targetFe.rack.name.split('·')[0].trim()})`
+          : '未配置 Front-End / Storage SW',
+        mediaText: targetFe
+          ? sameRack
+            ? `${dpuPorts}× ${dpuSpd}G AEC (同櫃銅纜)`
+            : `${dpuPorts * 2}× ${dpuSpd}G 光模塊 + ${dpuPorts}× MPO`
+          : `${dpuPorts}× ${dpuSpd}G OSFP/QSFP112`,
+        status: targetFe ? 'ok' : 'warn',
       });
     }
 
@@ -5309,7 +5639,13 @@ function getUnitNetworkDetails(rack, pl, state, podMetrics) {
     let targetStr = '';
     let mediaStr = sw.protocol || '';
 
-    if (sw.role === 'scale_up') {
+    const isFeSw = isFrontEndSwitchNode(pl.label, spec);
+    if (isFeSw) {
+      const totalFeSw = Math.max(1, podFrontEndSw.length);
+      usedPorts = Math.min(totalPorts, Math.ceil((podMetrics.frontEndDemandPorts || 0) / totalFeSw));
+      targetStr = `獨立前台/儲存平面 (服務 ${podMetrics.frontEndDemandPorts || 0} 個 DPU + Head/Storage 埠)`;
+      mediaStr = `同櫃 400G/800G AEC + 跨櫃 400G/800G 光模塊 + MPO (與 AI Backend 隔離)`;
+    } else if (sw.role === 'scale_up') {
       const sameRackSuSwCount = Math.max(1, rackScaleUpSw.length);
       usedPorts = Math.min(totalPorts, Math.ceil((rm.cabling?.scaleUpLinks || 0) / sameRackSuSwCount));
       const gpuCount = rackComputeTrays.filter((t) => t.spec.category === 'compute_gpu').length;
@@ -5320,7 +5656,7 @@ function getUnitNetworkDetails(rack, pl, state, podMetrics) {
     } else if (sw.role === 'scale_out') {
       const totalPodSw = Math.max(1, podScaleOutSw.length);
       usedPorts = Math.min(totalPorts, Math.ceil((podMetrics.computeNicPorts || 0) / totalPodSw));
-      targetStr = `服務全叢集 ${podMetrics.computeNicPorts} 個計算 NIC 埠`;
+      targetStr = `服務全叢集 ${podMetrics.computeNicPorts} 個 AI Backend NIC 埠`;
       mediaStr = sw.cpoOptics ? 'CPO 共封裝光學 (省可插拔光模塊)' : `${sw.portSpeedG}G OSFP AEC / DR8 光模塊 + MPO`;
     } else {
       const mgmtTotal = rm.cabling?.oobMgmtCables || 0;
@@ -5330,7 +5666,7 @@ function getUnitNetworkDetails(rack, pl, state, podMetrics) {
     }
 
     ports.push({
-      type: sw.role === 'scale_up' ? 'Scale-Up' : sw.role === 'mgmt' ? 'OOB' : 'Scale-Out',
+      type: isFeSw ? 'Front-End' : sw.role === 'scale_up' ? 'Scale-Up' : sw.role === 'mgmt' ? 'OOB' : 'Scale-Out',
       specText: `${totalPorts}× ${sw.portSpeedG}G (${sw.bandwidthTbps}T · ${sw.protocol || ''})`,
       connText: `${usedPorts} / ${totalPorts} 埠已用 (${totalPorts > 0 ? Math.round((usedPorts / totalPorts) * 100) : 0}%)`,
       targetText: targetStr,
@@ -5360,6 +5696,7 @@ function getUnitNetworkDetails(rack, pl, state, podMetrics) {
 function buildNetworkTopologyGraph(state, podMetrics) {
   const spineSwitches = [];
   const leafSwitches = [];
+  const frontEndSwitches = [];
   const rackGroups = [];
   const mgmtSwitches = [];
 
@@ -5369,6 +5706,7 @@ function buildNetworkTopologyGraph(state, podMetrics) {
     const rackCompute = [];
     const rackScaleUp = [];
     const rackScaleOut = [];
+    const rackFrontEnd = [];
     const rackMgmt = [];
 
     for (const pl of rack.placements) {
@@ -5389,6 +5727,9 @@ function buildNetworkTopologyGraph(state, podMetrics) {
 
       if (spec.category === 'compute_gpu' || spec.category === 'compute_cpu') {
         rackCompute.push(node);
+      } else if (isFrontEndSwitchNode(node.label, spec)) {
+        rackFrontEnd.push(node);
+        frontEndSwitches.push(node);
       } else if (spec.switchSpec?.role === 'scale_up') {
         rackScaleUp.push(node);
       } else if (spec.switchSpec?.role === 'scale_out') {
@@ -5399,16 +5740,10 @@ function buildNetworkTopologyGraph(state, podMetrics) {
       }
     }
 
-    // Separate Spine/DCI vs Leaf switches inside network racks vs compute racks
+    // Separate AI Backend Spine/DCI vs Leaf switches using shared classifier (Front-End is already isolated!)
     const isNetworkRack = rackCompute.filter((c) => c.spec.category === 'compute_gpu').length === 0 && rackScaleOut.length >= 2;
     rackScaleOut.forEach((sw, idx) => {
-      const lblUpper = (sw.label + ' ' + sw.spec.name).toUpperCase();
-      const isSpine =
-        lblUpper.includes('SPINE') ||
-        lblUpper.includes('DCI') ||
-        lblUpper.includes('JERICHO4') ||
-        lblUpper.includes('J4') ||
-        (isNetworkRack && idx >= Math.ceil(rackScaleOut.length / 2));
+      const isSpine = isSpineSwitchNode(sw.label, sw.spec.name, isNetworkRack, idx, rackScaleOut.length);
       if (isSpine) spineSwitches.push(sw);
       else leafSwitches.push(sw);
     });
@@ -5416,6 +5751,7 @@ function buildNetworkTopologyGraph(state, podMetrics) {
     // Aggregate identical compute trays per rack for clean executive view
     const groupedMap = new Map();
     for (const cn of rackCompute) {
+      const dpuPorts = cn.spec.dpu && cn.spec.dpuCount > 0 ? cn.spec.dpuCount * (cn.spec.dpu.portsPerCard || 1) : 0;
       const entry = groupedMap.get(cn.assetId) || {
         key: `${rack.id}::grp::${cn.assetId}`,
         rackId: rack.id,
@@ -5424,12 +5760,14 @@ function buildNetworkTopologyGraph(state, podMetrics) {
         spec: cn.spec,
         count: 0,
         totalNicPorts: 0,
+        totalDpuPorts: 0,
         totalScaleUpLinks: 0,
         totalAccels: 0,
         nodes: [],
       };
       entry.count++;
       entry.totalNicPorts += cn.spec.nicPorts || 0;
+      entry.totalDpuPorts += dpuPorts;
       entry.totalScaleUpLinks += cn.spec.scaleUpLinks || 0;
       entry.totalAccels += cn.spec.accCount || 0;
       entry.nodes.push(cn);
@@ -5464,6 +5802,7 @@ function buildNetworkTopologyGraph(state, podMetrics) {
       scaleUpNodes: rackScaleUp,
       scaleUpGroups: Array.from(suGroupMap.values()),
       localScaleOut: rackScaleOut,
+      localFrontEnd: rackFrontEnd,
       localMgmt: rackMgmt,
     });
   }
@@ -5471,6 +5810,7 @@ function buildNetworkTopologyGraph(state, podMetrics) {
   return {
     spineSwitches,
     leafSwitches,
+    frontEndSwitches,
     rackGroups,
     mgmtSwitches,
     podMetrics,
@@ -6442,6 +6782,7 @@ function renderUnitFaceplateSVG({
   const isLight = theme === 'light';
   const vendorTheme = VENDOR_THEMES[spec.vendor] || VENDOR_THEMES.Custom;
   const accent = isLight ? (vendorTheme.accentLight || vendorTheme.accent) : vendorTheme.accent;
+  const accentText = isLight ? (vendorTheme.accentLight || vendorTheme.accent) : (vendorTheme.accentDarkText || vendorTheme.accent);
   const kwPerU = spec.uHeight > 0 ? spec.powerKW / spec.uHeight : 0;
   const compact = h < 22;
   const tall = h >= 44;
@@ -6581,14 +6922,14 @@ function renderUnitFaceplateSVG({
     } else if (spec.category === 'misc') {
       inner += renderMiscFront(spec, label, contentX, y, contentW, h, pal);
     } else {
-      inner += renderComputeFront(spec, label, contentX, y, contentW, h, accent, compact, tall, pal);
+      inner += renderComputeFront(spec, label, contentX, y, contentW, h, accent, accentText, compact, tall, pal);
     }
   }
 
   return inner;
 }
 
-function renderComputeFront(spec, label, x, y, w, h, accent, compact, tall, pal) {
+function renderComputeFront(spec, label, x, y, w, h, accent, accentText, compact, tall, pal) {
   let out = '';
   const midY = y + h / 2;
   let tx = x;
@@ -6654,7 +6995,7 @@ function renderComputeFront(spec, label, x, y, w, h, accent, compact, tall, pal)
   if (compact) {
     out += `
       <text x="${tx}" y="${midY + 2.7}" font-size="7.6" font-weight="700" fill="${pal.textMain}" font-family="ui-monospace, monospace">${mainTitle}</text>
-      <text x="${portX - 3}" y="${midY + 2.7}" text-anchor="end" font-size="7.2" font-weight="700" fill="${accent}" font-family="ui-monospace, monospace">${pwrText}</text>
+      <text x="${portX - 3}" y="${midY + 2.7}" text-anchor="end" font-size="7.2" font-weight="700" fill="${accentText}" font-family="ui-monospace, monospace">${pwrText}</text>
     `;
   } else {
     out += `
@@ -7557,6 +7898,7 @@ class NetworkViewController {
             <div class="toolbar-group segmented">
               <button class="seg-btn ${this.layerFilter === 'all' ? 'active' : ''}" data-net-layer="all">全部網路</button>
               <button class="seg-btn ${this.layerFilter === 'scale_out' ? 'active' : ''}" data-net-layer="scale_out">Scale-Out</button>
+              <button class="seg-btn ${this.layerFilter === 'frontend' ? 'active' : ''}" data-net-layer="frontend">前台/儲存</button>
               <button class="seg-btn ${this.layerFilter === 'scale_up' ? 'active' : ''}" data-net-layer="scale_up">Scale-Up</button>
               <button class="seg-btn ${this.layerFilter === 'oob' ? 'active' : ''}" data-net-layer="oob">OOB 管理</button>
             </div>
@@ -7583,10 +7925,11 @@ class NetworkViewController {
 
         <div class="netview-hud-bottom">
           <div class="net-legend">
-            <span class="leg-item"><i class="leg-line spine"></i>Spine-Leaf 光纖</span>
-            <span class="leg-item"><i class="leg-line optics"></i>Scale-Out 光模塊+MPO</span>
-            <span class="leg-item"><i class="leg-line aec"></i>800G AEC</span>
-            <span class="leg-item"><i class="leg-line cpo"></i>CPO 光學</span>
+            <span class="leg-item"><i class="leg-line spine"></i>Spine-Leaf (光模塊+MPO)</span>
+            <span class="leg-item"><i class="leg-line optics"></i>Scale-Out (光模塊+MPO)</span>
+            <span class="leg-item"><i class="leg-line frontend"></i>前台/儲存 (FE/DPU)</span>
+            <span class="leg-item"><i class="leg-line aec"></i>同櫃銅纜 AEC</span>
+            <span class="leg-item"><i class="leg-line cpo"></i>CPO 共封裝光學</span>
             <span class="leg-item"><i class="leg-line scaleup"></i>左側匯流排: Scale-Up</span>
             <span class="leg-item"><i class="leg-line oob"></i>OOB Cat6A</span>
           </div>
@@ -7605,14 +7948,16 @@ class NetworkViewController {
   }
 
   _buildArchitectureSvg(graph, state, pal) {
-    const { spineSwitches, leafSwitches, rackGroups, mgmtSwitches } = graph;
+    const { spineSwitches, leafSwitches, frontEndSwitches = [], rackGroups, mgmtSwitches } = graph;
     const showOut = this.layerFilter === 'all' || this.layerFilter === 'scale_out';
+    const showFe = this.layerFilter === 'all' || this.layerFilter === 'frontend';
     const showUp = this.layerFilter === 'all' || this.layerFilter === 'scale_up';
     const showOob = this.layerFilter === 'all' || this.layerFilter === 'oob';
     const expanded = this.detailMode === 'expanded';
+    const podHasFe = frontEndSwitches.length > 0;
 
     const numRacks = Math.max(1, rackGroups.length);
-    // Wide enough to give dedicated Left Scale-Up Bus (28px) + Center Card + Right Scale-Out Bus (28px)
+    // Wide enough to give dedicated Left Scale-Up Bus (32px) + Center Card + Right Scale-Out Bus (32px)
     const gutterSide = 32;
     const rackColW = expanded ? 344 : 316;
     const rackGap = 32;
@@ -7621,9 +7966,14 @@ class NetworkViewController {
     const swCardW = 204;
     const swCardH = 56;
     const swGap = 20;
+    const feGroupGap = 44;
 
     const spineRowW = spineSwitches.length * (swCardW + swGap);
-    const leafRowW = leafSwitches.length * (swCardW + swGap);
+    const tier2LeafCount = showOut ? leafSwitches.length : 0;
+    const tier2FeCount = showFe ? frontEndSwitches.length : 0;
+    const leafRowW =
+      (tier2LeafCount + tier2FeCount) * (swCardW + swGap) +
+      (tier2LeafCount > 0 && tier2FeCount > 0 ? feGroupGap : 0);
     const racksRowW = numRacks * rackColW + (numRacks - 1) * rackGap;
     const svgW = Math.max(980, padX * 2 + Math.max(spineRowW, leafRowW, racksRowW));
 
@@ -7631,11 +7981,13 @@ class NetworkViewController {
     let curY = 20;
     const spineY = curY;
     const hasSpine = showOut && spineSwitches.length > 0;
-    if (hasSpine) curY += 126;
+    if (hasSpine) curY += 164;
 
     const leafY = curY;
+    const hasTier2 = (showOut && leafSwitches.length > 0) || (showFe && frontEndSwitches.length > 0);
     const hasLeaf = showOut && leafSwitches.length > 0;
-    if (hasLeaf) curY += 136;
+    const hasFe = showFe && frontEndSwitches.length > 0;
+    if (hasTier2) curY += 154;
 
     const computeLaneY = curY;
     const rowH = expanded ? 34 : 60;
@@ -7690,35 +8042,127 @@ class NetworkViewController {
       spinePos = layoutSwitchRow(spineSwitches, spineY, 'spine');
     }
 
-    // ---- TIER 2: SCALE-OUT LEAF / TOR ----
+    // ---- TIER 2: AI BACKEND LEAF + ISOLATED FRONT-END / STORAGE SWITCHES ----
     let leafPos = [];
-    if (hasLeaf) {
-      lanesSvg.push(this._laneBand(20, leafY, svgW - 40, 96, 'TIER 2 · SCALE-OUT LEAF / AI BACKEND FABRIC (800G / 1.6T)', pal));
-      leafPos = layoutSwitchRow(leafSwitches, leafY, 'leaf');
+    let fePos = [];
+    if (hasTier2) {
+      const tier2Title =
+        hasLeaf && hasFe
+          ? 'TIER 2 · AI BACKEND SCALE-OUT LEAF (左) ｜ 獨立 FRONT-END / 儲存交換機 (右 · 與 AI Spine 隔離)'
+          : hasFe
+            ? 'TIER 2 · 獨立 FRONT-END / 儲存網路平面 (DPU + HEAD + NVME STORAGE)'
+            : 'TIER 2 · SCALE-OUT LEAF / AI BACKEND FABRIC (800G / 1.6T)';
+      lanesSvg.push(this._laneBand(20, leafY, svgW - 40, 96, tier2Title, pal));
+
+      const activeLeaves = hasLeaf ? leafSwitches : [];
+      const activeFes = hasFe ? frontEndSwitches : [];
+      const leafBlockW = activeLeaves.length > 0 ? activeLeaves.length * swCardW + (activeLeaves.length - 1) * swGap : 0;
+      const feBlockW = activeFes.length > 0 ? activeFes.length * swCardW + (activeFes.length - 1) * swGap : 0;
+      const midGap = activeLeaves.length > 0 && activeFes.length > 0 ? feGroupGap : 0;
+      const totalT2W = leafBlockW + midGap + feBlockW;
+      let x = (svgW - totalT2W) / 2;
+
+      leafPos = activeLeaves.map((sw) => {
+        const pos = {
+          ...sw,
+          tier: 'leaf',
+          x,
+          y: leafY + 26,
+          w: swCardW,
+          h: swCardH,
+          cx: x + swCardW / 2,
+          cy: leafY + 26 + swCardH / 2,
+        };
+        x += swCardW + swGap;
+        nodes.push(pos);
+        return pos;
+      });
+
+      if (midGap > 0) {
+        const sepX = x - swGap + midGap / 2;
+        lanesSvg.push(
+          `<line x1="${sepX}" y1="${leafY + 22}" x2="${sepX}" y2="${leafY + 88}" stroke="${pal.laneStroke}" stroke-width="1.2" stroke-dasharray="4 3"/>`
+        );
+        x += midGap - swGap;
+      }
+
+      fePos = activeFes.map((sw) => {
+        const pos = {
+          ...sw,
+          tier: 'frontend',
+          x,
+          y: leafY + 26,
+          w: swCardW,
+          h: swCardH,
+          cx: x + swCardW / 2,
+          cy: leafY + 26 + swCardH / 2,
+        };
+        x += swCardW + swGap;
+        nodes.push(pos);
+        return pos;
+      });
     }
 
-    // Spine <-> Leaf Optical Trunks (staggered label offsets!)
+    // Spine <-> Leaf Optical Trunks (strict protocol matching + explicit Optical Transceivers + MPO!)
     if (hasSpine && hasLeaf) {
-      let slIdx = 0;
-      const tOffsets = [0.34, 0.52, 0.68];
+      const compatiblePairs = [];
       for (const sp of spinePos) {
+        const spFab = sp.spec.switchSpec?.fabricType || 'eth';
         for (const lf of leafPos) {
-          const isCpo = sp.spec.switchSpec?.cpoOptics || lf.spec.switchSpec?.cpoOptics;
-          trunks.push({
-            id: `e-sl-${sp.id}-${lf.id}`,
-            relIds: [sp.id, lf.id],
-            x1: sp.cx,
-            y1: sp.y + sp.h,
-            x2: lf.cx,
-            y2: lf.y,
-            color: isCpo ? '#22c55e' : '#3b82f6',
-            width: 2.0,
-            label: isCpo ? '8×800G CPO' : '8×800G MPO',
-            labelT: tOffsets[slIdx % tOffsets.length],
-          });
-          slIdx++;
+          const lfFab = lf.spec.switchSpec?.fabricType || 'eth';
+          if (spFab !== lfFab) continue;
+          compatiblePairs.push({ sp, lf });
         }
       }
+
+      const denseMesh = compatiblePairs.length > 12;
+      const spineLabeled = new Set();
+      const tOffsets = [0.28, 0.50, 0.72, 0.38, 0.62];
+
+      compatiblePairs.forEach(({ sp, lf }, pairIdx) => {
+        const spCpo = !!sp.spec.switchSpec?.cpoOptics;
+        const lfCpo = !!lf.spec.switchSpec?.cpoOptics;
+        const anyCpo = spCpo || lfCpo;
+        const spd = Math.min(sp.spec.switchSpec?.portSpeedG || 800, lf.spec.switchSpec?.portSpeedG || 800);
+        const links = 8;
+        const opticsQty = links * ((spCpo ? 0 : 1) + (lfCpo ? 0 : 1));
+
+        let lbl = `${opticsQty}×${spd}G光模塊 + ${links}×MPO`;
+        if (spCpo && lfCpo) lbl = `${links}×${spd}G CPO + ${links}×MPO`;
+        else if (anyCpo) lbl = `${opticsQty}×${spd}G光模塊 + ${links}×MPO (單端CPO)`;
+
+        if (denseMesh) {
+          if (spineLabeled.has(sp.id)) lbl = '';
+          else {
+            spineLabeled.add(sp.id);
+            lbl = `每對 ${opticsQty}光模塊+${links}MPO`;
+          }
+        }
+
+        // Fan out anchor X slightly along card bottom/top edges so lines separate cleanly
+        const spFan = compatiblePairs.filter((p) => p.sp.id === sp.id);
+        const spIdx = spFan.findIndex((p) => p.lf.id === lf.id);
+        const spDx = spFan.length > 1 ? ((spIdx / (spFan.length - 1)) - 0.5) * Math.min(84, sp.w * 0.44) : 0;
+
+        const lfFan = compatiblePairs.filter((p) => p.lf.id === lf.id);
+        const lfIdx = lfFan.findIndex((p) => p.sp.id === sp.id);
+        const lfDx = lfFan.length > 1 ? ((lfIdx / (lfFan.length - 1)) - 0.5) * Math.min(84, lf.w * 0.44) : 0;
+
+        trunks.push({
+          id: `e-sl-${sp.id}-${lf.id}`,
+          relIds: [sp.id, lf.id],
+          x1: sp.cx + spDx,
+          y1: sp.y + sp.h,
+          x2: lf.cx + lfDx,
+          y2: lf.y,
+          color: anyCpo ? '#22c55e' : '#2563eb',
+          width: denseMesh ? 1.4 : 2.0,
+          label: lbl,
+          labelT: tOffsets[pairIdx % tOffsets.length],
+          end1Optic: !spCpo,
+          end2Optic: !lfCpo,
+        });
+      });
     }
 
     // ---- TIER 3: RACK COMPUTE ENCLOSURES ----
@@ -7814,6 +8258,7 @@ class NetworkViewController {
             cx: cardX + cardW / 2,
             cy: cy + rowH / 2,
             nicPorts: grp.totalNicPorts,
+            totalDpuPorts: grp.totalDpuPorts || 0,
             scaleUpLinks: grp.totalScaleUpLinks,
             count: grp.count,
             totalAccels: grp.totalAccels,
@@ -7901,11 +8346,12 @@ class NetworkViewController {
           const fab = gpuCards[0].spec.scaleUpFabric || '';
           let trunkLabel = `${totalLinks}× Scale-Up`;
           if (hasMismatch) trunkLabel = 'Scale-Up 協議不相容!';
-          else if (fab === 'nvlink6') trunkLabel = `${totalLinks}× NVLink 6 · Copper Cartridge`;
-          else if (fab === 'nvlink5') trunkLabel = `${totalLinks}× NVLink 5 · Copper Cartridge`;
-          else if (fab === 'ici_ocs') trunkLabel = `${totalLinks}× 800G SMF → MEMS OCS`;
+          else if (fab === 'nvlink6') trunkLabel = `${totalLinks}× NVLink 6 · 盲插銅纜背板`;
+          else if (fab === 'nvlink5') trunkLabel = `${totalLinks}× NVLink 5 · 盲插銅纜背板`;
+          else if (fab === 'ici_ocs') trunkLabel = `${totalLinks}×800G (${totalLinks}光模塊+${totalLinks}MPO → OCS)`;
+          else if (fab === 'ub_optical') trunkLabel = `${totalLinks}×UB全光 (${totalLinks * 2}光模塊+${totalLinks}MPO)`;
           else if (cbRack.scaleUpDac > 0 || cbRack.scaleUpAec > 0) {
-            trunkLabel = `${totalLinks}× (${cbRack.scaleUpDac} DAC + ${cbRack.scaleUpAec} AEC)`;
+            trunkLabel = `${totalLinks}× 銅纜 (${cbRack.scaleUpDac} DAC + ${cbRack.scaleUpAec} AEC)`;
           }
 
           suCards.forEach((sc, idx) => {
@@ -7936,19 +8382,29 @@ class NetworkViewController {
       }
 
       // =========================================================================
-      // RIGHT ORTHOGONAL BUS: SCALE-OUT AI BACKEND FABRIC (ZERO CARD OVERLAP!)
+      // RIGHT ORTHOGONAL BUS: AI BACKEND SCALE-OUT FABRIC (ZERO CARD OVERLAP!)
       // =========================================================================
       if (showOut && rackComputeCards.length > 0) {
-        const nicCards = rackComputeCards.filter((c) => (c.nicPorts || 0) > 0);
+        // When a dedicated Front-End/Storage switch exists, compute_cpu (Head/Storage) routes on the FE plane!
+        const nicCards = rackComputeCards.filter(
+          (c) => (c.nicPorts || 0) > 0 && !(podHasFe && c.spec.category === 'compute_cpu')
+        );
         const upperTargets = leafPos.length > 0 ? leafPos : spinePos;
-        const localTargets = upperTargets.filter((t) => t.rackId === rg.rack.id);
-        const activeTargets = localTargets.length > 0 ? localTargets : upperTargets;
+        const nicFab = nicCards[0]?.spec.scaleOutFabric || 'eth';
+        const compatUpper = upperTargets.filter((t) => {
+          const swFab = t.spec.switchSpec?.fabricType || 'eth';
+          if (nicFab === 'eth_ib' || nicFab === 'dual') return true;
+          return nicFab === swFab;
+        });
+        const poolTargets = compatUpper.length > 0 ? compatUpper : upperTargets;
+        const localTargets = poolTargets.filter((t) => t.rackId === rg.rack.id);
+        const activeTargets = localTargets.length > 0 ? localTargets : poolTargets;
 
         if (nicCards.length > 0 && activeTargets.length > 0) {
           const chosenLeaves = activeTargets.slice(0, Math.min(2, activeTargets.length));
           const sameRack = chosenLeaves[0].rackId === rg.rack.id;
           const isCpo = chosenLeaves.some((l) => l.spec.switchSpec?.cpoOptics);
-          const outColor = isCpo ? '#22c55e' : sameRack ? '#fb923c' : '#38bdf8';
+          const outColor = isCpo ? '#22c55e' : sameRack ? '#fb923c' : '#0284c7';
 
           const botTapY = Math.max(...nicCards.map((c) => c.cy));
           const busTopY = ry;
@@ -7984,15 +8440,15 @@ class NetworkViewController {
           chosenLeaves.forEach((lf, lIdx) => {
             const lfCpo = !!lf.spec.switchSpec?.cpoOptics;
             const lfSame = lf.rackId === rg.rack.id;
-            const col = lfCpo ? '#22c55e' : lfSame ? '#fb923c' : '#38bdf8';
+            const col = lfCpo ? '#22c55e' : lfSame ? '#fb923c' : '#0284c7';
             let lbl = `${linksPerLeaf}×${spd}G · ${linksPerLeaf * 2}光模塊+${linksPerLeaf}MPO`;
-            if (lfCpo) lbl = `${linksPerLeaf}×${spd}G CPO · ${linksPerLeaf}光模塊+${linksPerLeaf}SMF`;
-            else if (lfSame) lbl = `${linksPerLeaf}×${spd}G AEC (同櫃)`;
+            if (lfCpo) lbl = `${linksPerLeaf}×${spd}G CPO · ${linksPerLeaf}光模塊+${linksPerLeaf}MPO`;
+            else if (lfSame) lbl = `${linksPerLeaf}×${spd}G AEC (同櫃銅纜)`;
 
             trunks.push({
               id: `e-so-${lf.id}-${rg.rack.id}`,
               relIds: [lf.id, ...nicCards.map((c) => c.id)],
-              x1: lf.cx + (lIdx === 0 ? -6 : 6),
+              x1: lf.cx + (lIdx === 0 ? -8 : 8),
               y1: lf.y + lf.h,
               x2: rightBusX,
               y2: busTopY,
@@ -8000,8 +8456,64 @@ class NetworkViewController {
               width: 2.4,
               label: lbl,
               labelT: tStagger[outTrunkIdx % tStagger.length],
+              end1Optic: !lfCpo && !lfSame,
+              end2Optic: lfCpo || !lfSame,
             });
             outTrunkIdx++;
+          });
+        }
+      }
+
+      // =========================================================================
+      // ISOLATED FRONT-END / STORAGE PLANE TRUNKS (DPU + HEAD + NVME STORAGE!)
+      // =========================================================================
+      if (showFe && fePos.length > 0 && rackComputeCards.length > 0) {
+        const feSourceCards = rackComputeCards.filter((c) => {
+          const dpuP = c.tier === 'compute_group' ? (c.totalDpuPorts || 0) : (c.spec.dpu && c.spec.dpuCount > 0 ? c.spec.dpuCount * (c.spec.dpu.portsPerCard || 1) : 0);
+          return dpuP > 0 || (c.spec.category === 'compute_cpu' && (c.nicPorts || 0) > 0);
+        });
+        if (feSourceCards.length > 0) {
+          const localFe = fePos.find((f) => f.rackId === rg.rack.id);
+          const targetFe = localFe || fePos[0];
+          const sameRackFe = targetFe.rackId === rg.rack.id;
+          let totalFeLinks = 0;
+          let feSpeed = 400;
+          let hasHeadStor = false;
+          let hasDpu = false;
+          for (const fc of feSourceCards) {
+            if (fc.spec.category === 'compute_cpu' && (fc.nicPorts || 0) > 0) {
+              totalFeLinks += fc.nicPorts;
+              feSpeed = fc.spec.nicSpeedG || 400;
+              hasHeadStor = true;
+            }
+            const dpuP = fc.tier === 'compute_group' ? (fc.totalDpuPorts || 0) : (fc.spec.dpu && fc.spec.dpuCount > 0 ? fc.spec.dpuCount * (fc.spec.dpu.portsPerCard || 1) : 0);
+            if (dpuP > 0) {
+              totalFeLinks += dpuP;
+              feSpeed = fc.spec.dpu?.portSpeedG || feSpeed;
+              hasDpu = true;
+            }
+          }
+          const roleHint = hasHeadStor && hasDpu ? 'FE/儲存' : hasHeadStor ? 'Head/儲存' : 'DPU前台';
+          const feColor = '#0d9488';
+          const feLbl = sameRackFe
+            ? `${totalFeLinks}×${feSpeed}G ${roleHint} · AEC(同櫃)`
+            : `${totalFeLinks}×${feSpeed}G ${roleHint} · ${totalFeLinks * 2}光模塊+${totalFeLinks}MPO`;
+
+          // Tap from slightly right of rack center top edge so it stays cleanly separated from Right Scale-Out Bus
+          const feAnchorX = sameRackFe ? rCx + 18 : rx + rackColW - 44;
+          trunks.push({
+            id: `e-fe-${targetFe.id}-${rg.rack.id}`,
+            relIds: [targetFe.id, ...feSourceCards.map((c) => c.id)],
+            x1: targetFe.cx + (rIdx - Math.floor(rackGroups.length / 2)) * 18,
+            y1: targetFe.y + targetFe.h,
+            x2: feAnchorX,
+            y2: ry,
+            color: feColor,
+            width: 2.1,
+            label: feLbl,
+            labelT: 0.48,
+            end1Optic: !sameRackFe,
+            end2Optic: !sameRackFe,
           });
         }
       }
@@ -8044,28 +8556,70 @@ class NetworkViewController {
       }
     });
 
-    // ---- Render Cross-Tier Trunks with Staggered Non-Overlapping Labels ----
+    // ---- Render Cross-Tier Trunks with Collision-Free Labels & OSFP Transceiver Markers ----
+    const placedBoxes = [];
+    const overlapsAny = (bx) =>
+      placedBoxes.some((b) => !(bx.x2 < b.x1 - 4 || bx.x1 > b.x2 + 4 || bx.y2 < b.y1 - 3 || bx.y1 > b.y2 + 3));
+
     const trunksSvg = trunks
       .map((e) => {
         const isRel = !focusId || e.relIds.includes(focusId);
         const op = isRel ? 0.94 : 0.12;
         const midY = (e.y1 + e.y2) / 2;
         const pathD = `M ${e.x1} ${e.y1} C ${e.x1} ${midY}, ${e.x2} ${midY}, ${e.x2} ${e.y2}`;
-        const pt = cubicBezierPoint(e.x1, e.y1, e.x1, midY, e.x2, midY, e.x2, e.y2, e.labelT || 0.5);
-        const lw = Math.max(88, e.label.length * 5.3 + 16);
+
+        let labelSvg = '';
+        if (e.label) {
+          // Estimate pill width accurately (CJK characters are ~1.8x ASCII width)
+          const cjkCount = (e.label.match(/[\u4e00-\u9fff]/g) || []).length;
+          const asciiCount = e.label.length - cjkCount;
+          const lw = Math.max(96, Math.round(asciiCount * 5.2 + cjkCount * 9.2 + 18));
+          const lh = 17;
+
+          // Try curve positions & small Y offsets until we find a guaranteed non-overlapping slot
+          const candTs = [e.labelT || 0.5, 0.30, 0.70, 0.42, 0.58, 0.22, 0.78];
+          const candDy = [0, -19, 19, -36, 36];
+          let chosen = null;
+          for (const dy of candDy) {
+            for (const ct of candTs) {
+              const p = cubicBezierPoint(e.x1, e.y1, e.x1, midY, e.x2, midY, e.x2, e.y2, ct);
+              const cx = p.x;
+              const cy = p.y + dy;
+              const box = { x1: cx - lw / 2, y1: cy - lh / 2, x2: cx + lw / 2, y2: cy + lh / 2 };
+              if (!overlapsAny(box)) {
+                chosen = { cx, cy, box };
+                break;
+              }
+            }
+            if (chosen) break;
+          }
+          if (!chosen) {
+            const p = cubicBezierPoint(e.x1, e.y1, e.x1, midY, e.x2, midY, e.x2, e.y2, e.labelT || 0.5);
+            chosen = { cx: p.x, cy: p.y, box: { x1: p.x - lw / 2, y1: p.y - lh / 2, x2: p.x + lw / 2, y2: p.y + lh / 2 } };
+          }
+          placedBoxes.push(chosen.box);
+          labelSvg = `
+            <rect x="${chosen.cx - lw / 2}" y="${chosen.cy - lh / 2}" width="${lw}" height="${lh}" rx="8.5"
+              fill="${pal.edgeLabelBg}" stroke="${e.color}" stroke-width="1"/>
+            <text x="${chosen.cx}" y="${chosen.cy + 3}" text-anchor="middle" font-size="8.0" font-weight="700"
+              fill="${e.color}" font-family="ui-monospace, monospace">${escXml(e.label)}</text>
+          `;
+        }
+
+        // Draw rectangular OSFP optical transceiver plug markers on pluggable optical ends
+        const end1Svg = e.end1Optic
+          ? `<rect x="${e.x1 - 5}" y="${e.y1 - 2}" width="10" height="6" rx="1.5" fill="${e.color}" stroke="${pal.edgeLabelBg}" stroke-width="0.9"><title>OSFP 光模塊</title></rect>`
+          : `<circle cx="${e.x1}" cy="${e.y1}" r="3.2" fill="${e.color}"/>`;
+        const end2Svg = e.end2Optic
+          ? `<rect x="${e.x2 - 5}" y="${e.y2 - 4}" width="10" height="6" rx="1.5" fill="${e.color}" stroke="${pal.edgeLabelBg}" stroke-width="0.9"><title>OSFP 光模塊</title></rect>`
+          : `<circle cx="${e.x2}" cy="${e.y2}" r="3.2" fill="${e.color}"/>`;
+
         return `
           <g class="net-edge" opacity="${op}">
             <path d="${pathD}" fill="none" stroke="${e.color}" stroke-width="${isRel && focusId ? e.width + 0.9 : e.width}" stroke-linecap="round"/>
-            <circle cx="${e.x1}" cy="${e.y1}" r="3" fill="${e.color}"/>
-            <circle cx="${e.x2}" cy="${e.y2}" r="3" fill="${e.color}"/>
-            ${
-              e.label
-                ? `<rect x="${pt.x - lw / 2}" y="${pt.y - 8.5}" width="${lw}" height="17" rx="8.5"
-                    fill="${pal.edgeLabelBg}" stroke="${e.color}" stroke-width="1"/>
-                   <text x="${pt.x}" y="${pt.y + 3}" text-anchor="middle" font-size="8.1" font-weight="700"
-                    fill="${e.color}" font-family="ui-monospace, monospace">${escXml(e.label)}</text>`
-                : ''
-            }
+            ${end1Svg}
+            ${end2Svg}
+            ${labelSvg}
           </g>
         `;
       })
@@ -8076,6 +8630,7 @@ class NetworkViewController {
       .map((n) => {
         const vt = VENDOR_THEMES[n.spec.vendor] || VENDOR_THEMES.Custom;
         const accent = state.theme === 'light' ? (vt.accentLight || vt.accent) : vt.accent;
+        const accentText = state.theme === 'light' ? (vt.accentLight || vt.accent) : (vt.accentDarkText || vt.accent);
         const isSel =
           this.focusedNodeId === n.id ||
           (state.selectedPlacement &&
@@ -8088,6 +8643,10 @@ class NetworkViewController {
           const sw = n.spec.switchSpec || {};
           sub1 = `${sw.bandwidthTbps}T · ${sw.ports}×${sw.portSpeedG}G`;
           sub2 = `${n.rackShort} · ${sw.cpoOptics ? 'CPO Photonics' : sw.protocol?.slice(0, 20) || 'Ethernet'}`;
+        } else if (n.tier === 'frontend') {
+          const sw = n.spec.switchSpec || {};
+          sub1 = `${sw.bandwidthTbps}T · ${sw.ports}×${sw.portSpeedG}G`;
+          sub2 = `${n.rackShort} · Front-End / Storage 平面`;
         } else if (n.tier === 'scale_up') {
           const sw = n.spec.switchSpec || {};
           sub1 = `${n.totalPorts} Ports (${sw.portSpeedG}G) · ${sw.latencyNs ? sw.latencyNs + 'ns' : sw.bandwidthTbps + 'T'}`;
@@ -8132,11 +8691,17 @@ class NetworkViewController {
             <text x="${n.x + 16 + logoSz}" y="${n.y + (compact ? 14.5 : 19)}" font-size="${compact ? 9.5 : 10.5}" font-weight="800"
               fill="${pal.textMain}" font-family="ui-monospace, monospace">${escXml(n.label.slice(0, 24))}</text>
             <text x="${n.x + 16 + logoSz}" y="${n.y + (compact ? 27 : 34)}" font-size="8.6" font-weight="700"
-              fill="${accent}" font-family="ui-monospace, monospace">${escXml(sub1)}</text>
+              fill="${accentText}" font-family="ui-monospace, monospace">${escXml(sub1)}</text>
             ${
               !compact && sub2
                 ? `<text x="${n.x + 16 + logoSz}" y="${n.y + 48}" font-size="8" fill="${pal.textSub}"
                     font-family="ui-monospace, monospace">${escXml(sub2)}</text>`
+                : ''
+            }
+            ${
+              n.tier === 'frontend'
+                ? `<rect x="${n.x + n.w - 60}" y="${n.y + 5}" width="54" height="13" rx="6.5" fill="rgba(13,148,136,0.16)" stroke="#0d9488" stroke-width="0.8"/>
+                   <text x="${n.x + n.w - 33}" y="${n.y + 13.8}" text-anchor="middle" font-size="6.8" font-weight="800" fill="#0d9488" font-family="ui-monospace, monospace">FE / STOR</text>`
                 : ''
             }
           </g>
@@ -9818,6 +10383,7 @@ class CatalogPanelController {
     const nicCardsHtml = filteredNics
       .map((n) => {
         const vt = VENDOR_THEMES[n.vendor] || VENDOR_THEMES.Custom;
+        const vText = state.theme === 'light' ? (vt.accentLight || vt.accent) : (vt.accentDarkText || vt.accent);
         return `
           <div class="asset-card nic-lib-card" data-nic-id="${n.id}">
             <div class="asset-accent" style="background:${vt.accent}"></div>
@@ -9832,7 +10398,7 @@ class CatalogPanelController {
               </div>
               <div class="asset-sub" title="${escXml(n.description || n.protocol)}">${escXml(n.protocol || '')}</div>
               <div class="asset-meta-row nic-meta-row">
-                <span class="vendor-tag" style="color:${vt.accent}">${escXml(n.vendor)}</span>
+                <span class="vendor-tag" style="color:${vText}">${escXml(n.vendor)}</span>
                 <span class="pwr-tag">${n.bandwidthGbps || n.portSpeedG}G·${n.tdpW}W</span>
                 <span class="chip-pill liquid">PCIe${n.pcieGen || 6}×${n.pcieLanes || 16}</span>
                 <span class="pwr-tag">${formatMoney(n.unitCostUsd || 0)}</span>
@@ -9851,6 +10417,7 @@ class CatalogPanelController {
       .map((a) => {
         const spec = resolveAssetSpecs(a, state);
         const vt = VENDOR_THEMES[a.vendor] || VENDOR_THEMES.Custom;
+        const vText = state.theme === 'light' ? (vt.accentLight || vt.accent) : (vt.accentDarkText || vt.accent);
         const cat = CATEGORY_META[a.category] || { short: a.category };
 
         let subLine = '';
@@ -9894,7 +10461,7 @@ class CatalogPanelController {
               </div>
               <div class="asset-sub" title="${escXml(a.description || subLine)}">${escXml(subLine)}</div>
               <div class="asset-meta-row">
-                <span class="vendor-tag" style="color:${vt.accent}">${escXml(a.vendor)}</span>
+                <span class="vendor-tag" style="color:${vText}">${escXml(a.vendor)}</span>
                 <span class="pwr-tag">${spec.powerKW.toFixed(1)} kW</span>
                 ${coolBadge}
               </div>
@@ -10163,7 +10730,10 @@ class InspectorPanelController {
       cableRows.push({ name: 'Active Electrical Cable (AEC)', badge: 'Scale-Up', qty: `${cb.scaleUpAec} 條`, sub: '1.5–3m Retimer' });
     }
     if (cb.scaleOutAec > 0) {
-      cableRows.push({ name: '800G OSFP AEC (機櫃內短距)', badge: 'Scale-Out', qty: `${cb.scaleOutAec} 條`, sub: '免光模塊' });
+      cableRows.push({ name: '800G/400G OSFP AEC (同櫃算力)', badge: 'Scale-Out', qty: `${cb.scaleOutAec} 條`, sub: '免光模塊' });
+    }
+    if (cb.frontEndAec > 0) {
+      cableRows.push({ name: 'Front-End / 儲存同櫃 AEC', badge: 'Front-End', qty: `${cb.frontEndAec} 條`, sub: 'DPU/Head/NVMe' });
     }
     if (cb.scaleOutOptics1600G > 0) {
       cableRows.push({ name: '1.6T OSFP-2×DR4 光模塊', badge: 'Optics', qty: `${cb.scaleOutOptics1600G} 顆`, sub: '24W/顆' });
@@ -10174,15 +10744,19 @@ class InspectorPanelController {
     if (cb.scaleOutOptics400G > 0) {
       cableRows.push({ name: '400G OSFP/QSFP-DD 光模塊', badge: 'Optics', qty: `${cb.scaleOutOptics400G} 顆`, sub: '9W/顆' });
     }
+    if ((cb.frontEndOptics800G || 0) + (cb.frontEndOptics400G || 0) > 0) {
+      const feOpt = (cb.frontEndOptics800G || 0) + (cb.frontEndOptics400G || 0);
+      cableRows.push({ name: 'Front-End 跨櫃 DPU 光模塊', badge: 'Front-End', qty: `${feOpt} 顆`, sub: `${cb.frontEndFibers || 0} 條 MPO` });
+    }
     if (cb.scaleOutCpoPorts > 0) {
       cableRows.push({ name: 'CPO 共封裝光學埠 (省光模塊)', badge: 'CPO', qty: `${cb.scaleOutCpoPorts} 埠`, sub: '僅NIC端插光模塊' });
     }
     if (cb.spineUplinkOptics > 0) {
       cableRows.push({ name: 'Spine-Leaf 骨幹 800G 光模塊', badge: 'Spine', qty: `${cb.spineUplinkOptics} 顆`, sub: `${cb.spineUplinkFibers} 條 MPO` });
     }
-    const totalMpoFibers = (cb.scaleUpFibers || 0) + (cb.scaleOutFibers || 0) + (cb.spineUplinkFibers || 0);
+    const totalMpoFibers = (cb.scaleUpFibers || 0) + (cb.scaleOutFibers || 0) + (cb.frontEndFibers || 0) + (cb.spineUplinkFibers || 0);
     if (totalMpoFibers > 0) {
-      cableRows.push({ name: 'MPO-12/16 單模光纖跳線 (SMF)', badge: 'Fiber', qty: `${totalMpoFibers} 條`, sub: 'OS2 跨櫃/OCS' });
+      cableRows.push({ name: 'MPO-12/16 單模光纖跳線 (SMF)', badge: 'Fiber', qty: `${totalMpoFibers} 條`, sub: 'OS2 跨櫃/骨幹/OCS' });
     }
     if (cb.oobMgmtCables > 0) {
       cableRows.push({ name: 'Cat6A / 10G BMC 管理網路線', badge: 'OOB', qty: `${cb.oobMgmtCables} 條`, sub: 'Redfish/CDU' });
@@ -10233,9 +10807,13 @@ class InspectorPanelController {
             <div class="ckpi"><span>線纜光學估算</span><strong class="txt-amber">${formatMoney(cb.cablingCostUsd || 0)}</strong></div>
           </div>
           <div class="eng-kv-grid compact">
-            <div class="kv"><span>計算節點高速 NIC</span><strong>${m.computeNicPorts} ports (${(m.totalNicBandwidthTbps || 0).toFixed(1)} Tbps)</strong></div>
-            <div class="kv"><span>Scale-Out SW 埠數</span><strong>${m.scaleOutSwitchPorts} ports</strong></div>
-            <div class="kv"><span>Scale-Up 連線 / 埠數</span><strong>${cb.scaleUpLinks || 0} / ${m.scaleUpSwitchPorts}</strong></div>
+            <div class="kv"><span>AI Backend NIC</span><strong>${m.computeNicPorts} ports (${(m.totalNicBandwidthTbps || 0).toFixed(1)} Tbps)</strong></div>
+            <div class="kv"><span>Backend SW 埠數</span><strong>${m.scaleOutSwitchPorts} ports</strong></div>
+            ${
+              (m.frontEndSwitchPorts || 0) > 0
+                ? `<div class="kv"><span>前台/儲存 FE 連線</span><strong>${m.frontEndDemandPorts || 0} / ${m.frontEndSwitchPorts} ports</strong></div>`
+                : `<div class="kv"><span>Scale-Up 連線 / 埠數</span><strong>${cb.scaleUpLinks || 0} / ${m.scaleUpSwitchPorts}</strong></div>`
+            }
             <div class="kv"><span>NIC 總功耗 / 估算</span><strong>${(m.totalNicPowerKW || 0).toFixed(1)} kW · ${formatMoney(m.totalNicCostUsd || 0)}</strong></div>
           </div>
           ${
@@ -10370,6 +10948,7 @@ class InspectorPanelController {
 
     const spec = resolveAssetSpecs(raw, state);
     const vt = VENDOR_THEMES[spec.vendor] || VENDOR_THEMES.Custom;
+    const vText = state.theme === 'light' ? (vt.accentLight || vt.accent) : (vt.accentDarkText || vt.accent);
     const endU = pl.startU + spec.uHeight - 1;
     const netDetails = getUnitNetworkDetails(rack, pl, state, podMetrics);
 
@@ -10406,7 +10985,7 @@ class InspectorPanelController {
         <div class="eng-card-head">
           <div class="sel-unit-head-left">
             ${vendorLogoHtml(spec.vendor, 18)}
-            <span class="sel-unit-title" style="color:${vt.accent}">${escXml(spec.name)}</span>
+            <span class="sel-unit-title" style="color:${vText}">${escXml(spec.name)}</span>
           </div>
           <button class="icon-btn xs" data-deselect-unit title="關閉選取">${icon('x', 12)}</button>
         </div>
@@ -11673,15 +12252,16 @@ function exportBomCsv(state) {
   rows.push(['--- Network Cabling, AEC & Optical Transceivers BOM ---', '', '', '', '', '', '', '', '', '', '', '', '']);
   if (cb.scaleUpCartridges > 0) rows.push(['Pod Interconnect', 'ORv3', 'Backplane', 'Scale-Up', 'NVLink 5/6 Copper Cartridge', 'NVIDIA', 'cabling', 0, '-', '0.00', '0%', 0, cb.scaleUpCartridges * 18000]);
   if (cb.scaleUpDac > 0) rows.push(['Pod Interconnect', 'ORv3', 'Intra-Rack', 'Scale-Up', `Passive DAC Copper (<=1.2m) x${cb.scaleUpDac}`, 'Open/OCP', 'cabling', 0, '-', (cb.scaleUpDac * 0.001).toFixed(2), '0%', 0, cb.scaleUpDac * 160]);
-  if ((cb.scaleUpAec || 0) + (cb.scaleOutAec || 0) > 0) {
-    const aec = (cb.scaleUpAec || 0) + (cb.scaleOutAec || 0);
-    rows.push(['Pod Interconnect', 'ORv3', 'Intra-Rack', 'AEC', `Active Electrical Cable (AEC 800G/PCIe6) x${aec}`, 'Open/OCP', 'cabling', 0, '-', (aec * 0.007).toFixed(2), '0%', 0, aec * 420]);
+  if ((cb.scaleUpAec || 0) + (cb.scaleOutAec || 0) + (cb.frontEndAec || 0) > 0) {
+    const aec = (cb.scaleUpAec || 0) + (cb.scaleOutAec || 0) + (cb.frontEndAec || 0);
+    rows.push(['Pod Interconnect', 'ORv3', 'Intra-Rack', 'AEC', `Active Electrical Cable (AEC 800G/400G/PCIe6) x${aec}`, 'Open/OCP', 'cabling', 0, '-', (aec * 0.007).toFixed(2), '0%', 0, aec * 420]);
   }
   if (cb.scaleOutOptics1600G > 0) rows.push(['Pod Interconnect', 'ORv3', 'Fabric', 'Optics', `1.6T OSFP-2xDR4 Optical Transceiver x${cb.scaleOutOptics1600G}`, 'Open/OCP', 'optics', 0, '-', (cb.scaleOutOptics1600G * 0.024).toFixed(2), '0%', 0, cb.scaleOutOptics1600G * 1850]);
-  const opt800 = (cb.scaleOutOptics800G || 0) + (cb.scaleUpOptics || 0) + (cb.spineUplinkOptics || 0);
+  const opt800 = (cb.scaleOutOptics800G || 0) + (cb.scaleUpOptics || 0) + (cb.frontEndOptics800G || 0) + (cb.spineUplinkOptics || 0);
   if (opt800 > 0) rows.push(['Pod Interconnect', 'ORv3', 'Fabric', 'Optics', `800G OSFP-DR8 Optical Transceiver x${opt800}`, 'Open/OCP', 'optics', 0, '-', (opt800 * 0.015).toFixed(2), '0%', 0, opt800 * 950]);
-  if (cb.scaleOutOptics400G > 0) rows.push(['Pod Interconnect', 'ORv3', 'Fabric', 'Optics', `400G OSFP/QSFP-DD Optical Transceiver x${cb.scaleOutOptics400G}`, 'Open/OCP', 'optics', 0, '-', (cb.scaleOutOptics400G * 0.009).toFixed(2), '0%', 0, cb.scaleOutOptics400G * 480]);
-  const fibers = (cb.scaleUpFibers || 0) + (cb.scaleOutFibers || 0) + (cb.spineUplinkFibers || 0);
+  const opt400 = (cb.scaleOutOptics400G || 0) + (cb.frontEndOptics400G || 0);
+  if (opt400 > 0) rows.push(['Pod Interconnect', 'ORv3', 'Fabric', 'Optics', `400G OSFP/QSFP-DD Optical Transceiver x${opt400}`, 'Open/OCP', 'optics', 0, '-', (opt400 * 0.009).toFixed(2), '0%', 0, opt400 * 480]);
+  const fibers = (cb.scaleUpFibers || 0) + (cb.scaleOutFibers || 0) + (cb.frontEndFibers || 0) + (cb.spineUplinkFibers || 0);
   if (fibers > 0) rows.push(['Pod Interconnect', 'ORv3', 'Overhead', 'Fiber', `MPO-12/16 SMF Fiber Trunk Patch Cord x${fibers}`, 'Open/OCP', 'fiber', 0, '-', '0.00', '0%', 0, fibers * 65]);
   if (cb.oobMgmtCables > 0) rows.push(['Pod Interconnect', 'ORv3', 'Mgmt', 'OOB', `Cat6A / 10G BMC Management Cable x${cb.oobMgmtCables}`, 'Open/OCP', 'cabling', 0, '-', '0.00', '0%', 0, cb.oobMgmtCables * 15]);
 
