@@ -96,6 +96,10 @@ html, body {
   display: grid;
   grid-template-columns: 266px 1fr 312px;
   min-height: 0;
+  transition: grid-template-columns 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.workspace.catalog-collapsed {
+  grid-template-columns: 42px 1fr 312px;
 }
 
 /* ---- Top Bar ---- */
@@ -706,6 +710,230 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 6px;
+}
+.panel-title-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.catalog-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.catalog-collapse-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+}
+
+/* Collapsed Left Catalog Slim Rail */
+.sidebar-left.is-collapsed {
+  overflow: hidden;
+}
+.catalog-collapsed-rail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 4px 12px;
+  gap: 8px;
+}
+.rail-expand-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 32px;
+  padding: 9px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.rail-expand-btn:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  background: var(--bg-card-hover);
+}
+.rail-arrow { font-size: 10px; font-weight: 800; }
+.rail-label {
+  writing-mode: vertical-rl;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+.rail-bottom-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.rail-icon-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.rail-icon-btn:hover {
+  border-color: var(--accent-cyan);
+  background: var(--bg-card-hover);
+}
+
+/* Single-Layer "+ 新增 / 組合元件" Trigger & Submenu Popover */
+.catalog-add-wrap {
+  position: relative;
+}
+.catalog-add-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.14s ease;
+}
+.catalog-add-trigger:hover { filter: brightness(1.08); }
+.catalog-add-trigger > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.catalog-add-popover {
+  display: none;
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  z-index: 45;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  padding: 5px;
+  flex-direction: column;
+  gap: 2px;
+}
+.catalog-add-popover.open { display: flex; }
+.catalog-add-pop-title {
+  padding: 4px 8px 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.catalog-add-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease;
+}
+.catalog-add-opt:hover { background: var(--bg-card-hover); }
+.catalog-add-opt.is-featured { font-weight: 700; }
+.catalog-add-opt > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.add-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.dot-green { background: #22c55e; }
+.dot-blue { background: #0ea5e9; }
+.dot-orange { background: #f97316; }
+.dot-cyan { background: #06b6d4; }
+.dot-purple { background: #a855f7; }
+.add-opt-arrow { color: var(--text-muted); font-size: 11px; }
+
+/* Per-Category Pros/Cons Comparison Bar */
+.catalog-compare-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+.catalog-compare-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.catalog-compare-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--accent-cyan);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.14s ease;
+}
+.catalog-compare-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+}
+[data-theme="light"] .catalog-compare-btn {
+  color: #0369a1;
+  border-color: rgba(3, 105, 161, 0.4);
+  background: rgba(14, 165, 233, 0.1);
+}
+[data-theme="light"] .catalog-compare-btn:hover {
+  background: rgba(14, 165, 233, 0.18);
 }
 .panel-title {
   font-size: 12px;
@@ -1338,7 +1566,155 @@ html, body {
 }
 .studio-dialog { max-width: 920px; }
 .wizard-dialog { max-width: 780px; }
+.compare-dialog { max-width: 1180px; height: 86vh; }
 .compact-dialog { max-width: 560px; }
+
+/* ---- Product Pros & Cons Comparison Matrix Modal ---- */
+.cmp-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cmp-search-box {
+  width: 230px;
+  padding: 4px 8px;
+}
+.cmp-tabs {
+  flex-wrap: wrap;
+}
+.cmp-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 16px;
+}
+.cmp-table-wrap {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  table-layout: fixed;
+}
+.cmp-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 9px 10px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.cmp-sortable {
+  cursor: pointer;
+  user-select: none;
+}
+.cmp-sortable:hover { color: var(--text-primary); }
+.cmp-sort-idle { opacity: 0.4; font-size: 10px; margin-left: 2px; }
+.cmp-sort-active { color: var(--accent-cyan); font-size: 10px; margin-left: 2px; }
+
+.cmp-table tbody tr {
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background 0.12s ease;
+}
+.cmp-table tbody tr:hover { background: var(--bg-card-hover); }
+.cmp-table tbody td {
+  padding: 9px 10px;
+  vertical-align: top;
+  line-height: 1.45;
+  word-break: break-word;
+}
+.cmp-name-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cmp-name-meta { min-width: 0; }
+.cmp-item-name {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+.cmp-item-vendor {
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.cmp-subtag {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.cmp-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-primary);
+}
+.cmp-m3-sub {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+.cmp-cost { font-weight: 700; white-space: nowrap; }
+.cmp-top-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+  vertical-align: 1px;
+}
+[data-theme="light"] .cmp-top-badge {
+  background: rgba(21, 128, 61, 0.13);
+  color: #15803d;
+}
+.cmp-pros {
+  color: #4ade80;
+  font-size: 11.5px;
+}
+.cmp-cons {
+  color: #fbbf24;
+  font-size: 11.5px;
+}
+[data-theme="light"] .cmp-pros { color: #15803d; }
+[data-theme="light"] .cmp-cons { color: #b45309; }
+.cmp-best-for {
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+.cmp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cmp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+}
+.cmp-footer-note {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
 
 .modal-header {
   display: flex;
@@ -1571,6 +1947,117 @@ html, body {
   padding: 28px 14px;
   color: var(--text-muted);
   font-size: 12px;
+}
+
+/* ---- Thermal Heatmap Legend Banner & Per-Rack Thermal Summary ---- */
+.thermal-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0 auto 12px;
+  padding: 8px 14px;
+  max-width: 1060px;
+  background: var(--bg-panel);
+  border: 1px solid rgba(251, 146, 60, 0.45);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+.thermal-legend-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.thermal-legend-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fb923c;
+  white-space: nowrap;
+}
+[data-theme="light"] .thermal-legend-title { color: #c2410c; }
+.thermal-scale-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.thermal-grad-strip {
+  height: 6px;
+  width: 100%;
+  min-width: 340px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #475569 0%, #38bdf8 20%, #4ade80 40%, #fbbf24 60%, #fb923c 80%, #f43f5e 100%);
+}
+.thermal-legend-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 10.5px;
+}
+.thermal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.thermal-chip strong {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-primary);
+}
+.thermal-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1.5px solid transparent;
+  flex-shrink: 0;
+}
+.thermal-kpi-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.thermal-kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  line-height: 1.25;
+}
+.thermal-kpi span {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+.thermal-kpi strong {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.rack-thermal-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(249, 115, 22, 0.1);
+  border: 1px solid rgba(249, 115, 22, 0.28);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+[data-theme="light"] .rack-thermal-summary {
+  background: rgba(249, 115, 22, 0.08);
+  color: #334155;
 }
 
 /* Custom sleek scrollbars */
@@ -6757,14 +7244,21 @@ function escXml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
-
+const THERMAL_BANDS = [
+  { max: 0.05, range: '≤0.05', label: '無發熱/盲板', fill: '#1e293b', stroke: '#475569', text: '#cbd5e1', bar: '#475569' },
+  { max: 1.2,  range: '<1.2',  label: '風冷安全',   fill: '#0c4a6e', stroke: '#38bdf8', text: '#bae6fd', bar: '#38bdf8' },
+  { max: 2.8,  range: '1.2-2.8', label: '中熱載',   fill: '#14532d', stroke: '#4ade80', text: '#bbf7d0', bar: '#4ade80' },
+  { max: 4.8,  range: '2.8-4.8', label: '建議液冷', fill: '#78350f', stroke: '#fbbf24', text: '#fde68a', bar: '#fbbf24' },
+  { max: 6.5,  range: '4.8-6.5', label: '必須DLC',  fill: '#7c2d12', stroke: '#fb923c', text: '#fed7aa', bar: '#fb923c' },
+  { max: Infinity, range: '≥6.5', label: '極限熱點', fill: '#7f1d1d', stroke: '#f43f5e', text: '#fecdd3', bar: '#f43f5e' },
+];
 function thermalColor(kwPerU) {
-  if (kwPerU <= 0.05) return { fill: '#1e293b', stroke: '#475569', text: '#cbd5e1' };
-  if (kwPerU < 1.2) return { fill: '#0c4a6e', stroke: '#38bdf8', text: '#bae6fd' };
-  if (kwPerU < 2.8) return { fill: '#14532d', stroke: '#4ade80', text: '#bbf7d0' };
-  if (kwPerU < 4.8) return { fill: '#78350f', stroke: '#fbbf24', text: '#fde68a' };
-  if (kwPerU < 6.5) return { fill: '#7c2d12', stroke: '#fb923c', text: '#fed7aa' };
-  return { fill: '#7f1d1d', stroke: '#f43f5e', text: '#fecdd3' };
+  for (const b of THERMAL_BANDS) {
+    if (kwPerU <= b.max || b.max === Infinity) {
+      if (b.max === 0.05 ? kwPerU <= 0.05 : kwPerU < b.max || b.max === Infinity) return b;
+    }
+  }
+  return THERMAL_BANDS[THERMAL_BANDS.length - 1];
 }
 function renderUnitFaceplateSVG({
   spec,
@@ -6855,16 +7349,18 @@ function renderUnitFaceplateSVG({
   if (showThermal) {
     const tc = thermalColor(kwPerU);
     const titleStr = escXml(label || spec.shortName || spec.name);
-    const metricStr = `${spec.powerKW.toFixed(1)} kW (${kwPerU.toFixed(1)}/OU) · ${spec.liquidSharePct}% DLC`;
+    const coolTxt = spec.liquidSharePct > 0 ? `${spec.liquidSharePct}% DLC` : 'AIR';
+    const metricStr = `${spec.powerKW.toFixed(1)} kW (${kwPerU.toFixed(1)}/OU) · ${coolTxt}`;
+    const compactMetric = `${kwPerU.toFixed(1)} kW/OU · ${spec.liquidSharePct > 0 ? `${spec.liquidSharePct}%液` : '風冷'}`;
     inner += `
-      <text x="${bodyX + 2}" y="${y + h / 2 + (compact ? 2.8 : -1)}" font-size="${compact ? 8 : 9}" font-weight="700"
+      <text x="${bodyX + 2}" y="${y + h / 2 + (compact ? 2.8 : -1)}" font-size="${compact ? 7.8 : 9}" font-weight="700"
         fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${titleStr}</text>
       ${
         !compact
           ? `<text x="${bodyX + 2}" y="${y + h / 2 + 9.5}" font-size="7.5" fill="${tc.text}"
               font-family="ui-monospace, monospace">${escXml(metricStr)}</text>`
-          : `<text x="${bodyX + bodyW - 2}" y="${y + h / 2 + 2.8}" text-anchor="end" font-size="7.5" font-weight="700"
-              fill="${tc.text}" font-family="ui-monospace, monospace">${kwPerU.toFixed(1)} kW/OU</text>`
+          : `<text x="${bodyX + bodyW - 2}" y="${y + h / 2 + 2.8}" text-anchor="end" font-size="7.1" font-weight="700"
+              fill="${tc.text}" font-family="ui-monospace, monospace">${escXml(compactMetric)}</text>`
       }
     `;
   } else if (viewMode === 'rear') {
@@ -7253,6 +7749,7 @@ class RackCanvasController {
         <input type="text" class="pod-title-input" id="podLayoutTitleInput"
           value="${escXml(state.projectName)}" title="點擊可修改目前 Rack 佈局名稱" />
       </div>
+      ${state.showThermal ? this._renderThermalLegendBar(state, podMetrics) : ''}
       <div class="pod-stage" style="${zoomStyle}">
         ${hasCrossRack ? this._renderOverheadBridge(state, podMetrics) : ''}
         <div class="pod-row">
@@ -7267,9 +7764,70 @@ class RackCanvasController {
     this._bindEvents(state);
   }
 
+  _renderThermalLegendBar(state, podMetrics) {
+    let peakKwPerU = 0;
+    let peakLabel = '—';
+    for (const rack of state.racks) {
+      for (const pl of rack.placements) {
+        const raw = state.assets.find((a) => a.id === pl.assetId);
+        if (!raw) continue;
+        const spec = resolveAssetSpecs(raw, state);
+        const kpu = spec.uHeight > 0 ? spec.powerKW / spec.uHeight : 0;
+        if (kpu > peakKwPerU) {
+          peakKwPerU = kpu;
+          peakLabel = `${pl.label || spec.shortName}`;
+        }
+      }
+    }
+    const peakCol = thermalColor(peakKwPerU);
+    const liqKW = podMetrics.totalLiquidKW ?? podMetrics.liquidKW ?? 0;
+    const airKW = podMetrics.totalAirKW ?? podMetrics.airKW ?? 0;
+    const totalHeatKW = liqKW + airKW;
+    const dlcPct = totalHeatKW > 0 ? Math.round((liqKW / totalHeatKW) * 100) : 0;
+
+    return `
+      <div class="thermal-legend-bar">
+        <div class="thermal-legend-left">
+          <div class="thermal-legend-title">
+            ${icon('flame', 13)}
+            <span>熱力密度圖例 (kW / OU)</span>
+          </div>
+          <div class="thermal-scale-wrap">
+            <div class="thermal-grad-strip"></div>
+            <div class="thermal-legend-chips">
+              ${THERMAL_BANDS.map(
+                (b) => `
+                <span class="thermal-chip">
+                  <i class="thermal-swatch" style="background:${b.fill};border-color:${b.stroke}"></i>
+                  <strong>${b.range}</strong>
+                  <span>${b.label}</span>
+                </span>
+              `
+              ).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="thermal-kpi-pills">
+          <div class="thermal-kpi">
+            <span>最高熱點</span>
+            <strong style="color:${peakCol.bar}" title="${escXml(peakLabel)}">${peakKwPerU.toFixed(1)} kW/OU</strong>
+          </div>
+          <div class="thermal-kpi">
+            <span>液冷帶走 (DLC)</span>
+            <strong class="txt-cyan">${liqKW.toFixed(1)} kW (${dlcPct}%)</strong>
+          </div>
+          <div class="thermal-kpi">
+            <span>風冷殘熱 (Air)</span>
+            <strong class="txt-amber">${airKW.toFixed(1)} kW</strong>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   _renderOverheadBridge(state, podMetrics) {
     const rackCount = state.racks.length;
-    const cardPitch = RACK_BODY_W + RULER_W * 2 + GUTTER_W + 24 + 16; // rack card width + gap
+    const cardPitch = RACK_BODY_W + RULER_W * 2 + GUTTER_W + (state.showThermal ? 38 : 0) + 24 + 16; // rack card width + gap
     const totalW = rackCount * cardPitch;
     const scaleOutLabel = `${podMetrics.computeNicPorts} NIC Ports ↔ ${podMetrics.scaleOutSwitchPorts} Scale-Out Switch Ports`;
 
@@ -7321,7 +7879,8 @@ class RackCanvasController {
     const isSelected = state.selectedRackId === rack.id;
     const isOrv3 = rack.standard !== '19in';
     const isLight = state.theme === 'light';
-    const svgW = RULER_W * 2 + RACK_BODY_W + GUTTER_W;
+    const thermalStripW = state.showThermal ? 38 : 0;
+    const svgW = RULER_W * 2 + RACK_BODY_W + GUTTER_W + thermalStripW;
     const svgH = TOP_CAP + rack.totalU * OU_H + BOT_CAP;
     const bodyX = RULER_W;
 
@@ -7460,6 +8019,80 @@ class RackCanvasController {
       }
     }
 
+    // Per-Rack Vertical Infrared Heatmap Profile Strip (ONLY when showThermal is active)
+    let thermalDefsSvg = '';
+    let thermalProfileSvg = '';
+    let rackPeakKwPerU = 0;
+    let rackPeakU = 0;
+    if (state.showThermal) {
+      // Build per-U heat density array (index 1..totalU)
+      const uHeat = new Array(rack.totalU + 1).fill(0);
+      for (const n of placedNodes) {
+        const kpu = n.spec.uHeight > 0 ? n.spec.powerKW / n.spec.uHeight : 0;
+        for (let u = n.pl.startU; u < n.pl.startU + n.spec.uHeight && u <= rack.totalU; u++) {
+          uHeat[u] = kpu;
+        }
+        if (kpu > rackPeakKwPerU) {
+          rackPeakKwPerU = kpu;
+          rackPeakU = n.pl.startU + Math.floor(n.spec.uHeight / 2);
+        }
+      }
+
+      const stripX = bodyX + RACK_BODY_W + RULER_W + (state.showTopology ? 14 : 4);
+      const stripW = 24;
+      const stripH = rack.totalU * OU_H;
+      const gradId = `thGrad_${rack.id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
+      // Smooth vertical gradient stops from top visual slot (i=0) to bottom (i=totalU-1)
+      const stops = [];
+      for (let i = 0; i < rack.totalU; i++) {
+        const uNum = state.uNumbering === 'top_down' ? i + 1 : rack.totalU - i;
+        // 3-point weighted smooth for infrared thermal diffusion look
+        const prev = uHeat[Math.max(1, uNum - 1)] || 0;
+        const curr = uHeat[uNum] || 0;
+        const next = uHeat[Math.min(rack.totalU, uNum + 1)] || 0;
+        const smooth = curr > 0 ? curr * 0.72 + (prev + next) * 0.14 : (prev + next) * 0.18;
+        const col = smooth <= 0.05 ? (isLight ? '#cbd5e1' : '#1e293b') : thermalColor(smooth).bar;
+        const pct = ((i + 0.5) / rack.totalU) * 100;
+        stops.push(`<stop offset="${pct.toFixed(1)}%" stop-color="${col}" stop-opacity="${smooth <= 0.05 ? 0.35 : 0.92}"/>`);
+      }
+      thermalDefsSvg = `<linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">${stops.join('')}</linearGradient>`;
+
+      // Horizontal mini intensity bars inside the heatmap strip
+      let barsSvg = '';
+      for (let i = 0; i < rack.totalU; i++) {
+        const uNum = state.uNumbering === 'top_down' ? i + 1 : rack.totalU - i;
+        const kpu = uHeat[uNum] || 0;
+        if (kpu <= 0.05) continue;
+        const bw = Math.max(2, Math.min(stripW - 2, (kpu / 9.5) * (stripW - 2)));
+        const by = TOP_CAP + i * OU_H + 2;
+        barsSvg += `<rect x="${stripX + 1}" y="${by}" width="${bw.toFixed(1)}" height="${(OU_H - 4).toFixed(1)}" rx="1" fill="#ffffff" opacity="0.32"/>`;
+      }
+
+      let peakMarkerSvg = '';
+      if (rackPeakKwPerU > 0.05 && rackPeakU >= 1) {
+        const py = this._uToVisualY(rackPeakU, 1, rack.totalU, state.uNumbering) + OU_H / 2;
+        const pCol = thermalColor(rackPeakKwPerU).bar;
+        peakMarkerSvg = `
+          <line x1="${stripX - 2}" y1="${py}" x2="${stripX + stripW + 2}" y2="${py}" stroke="#ffffff" stroke-width="1.4"/>
+          <circle cx="${stripX + stripW / 2}" cy="${py}" r="2.5" fill="${pCol}" stroke="#ffffff" stroke-width="1"/>
+        `;
+      }
+
+      thermalProfileSvg = `
+        <g class="rack-thermal-profile" pointer-events="none">
+          <text x="${stripX + stripW / 2}" y="13" text-anchor="middle" font-size="6.4" font-weight="800"
+            fill="${isLight ? '#c2410c' : '#fb923c'}" font-family="ui-monospace, monospace">HEAT</text>
+          <rect x="${stripX}" y="${TOP_CAP}" width="${stripW}" height="${stripH}" rx="3"
+            fill="url(#${gradId})" stroke="${isLight ? '#94a3b8' : '#334155'}" stroke-width="0.8"/>
+          ${barsSvg}
+          ${peakMarkerSvg}
+          <text x="${stripX + stripW / 2}" y="${TOP_CAP + stripH + 11}" text-anchor="middle" font-size="6.4" font-weight="700"
+            fill="${thermalColor(rackPeakKwPerU).bar}" font-family="ui-monospace, monospace">${rackPeakKwPerU.toFixed(1)}kW</text>
+        </g>
+      `;
+    }
+
     return `
       <div class="rack-column ${isSelected ? 'is-selected' : ''}" data-rack-col="${rack.id}">
         <div class="rack-header" data-select-rack="${rack.id}">
@@ -7504,6 +8137,14 @@ class RackCanvasController {
           <div class="rack-pwr-bar">
             <div class="rack-pwr-bar-fill" style="width:${pwrPct}%; background:${pwrColor}"></div>
           </div>
+          ${
+            state.showThermal
+              ? `<div class="rack-thermal-summary">
+                  <span>🔥 最高 <strong style="color:${thermalColor(rackPeakKwPerU).bar}">${rackPeakKwPerU.toFixed(1)} kW/OU</strong></span>
+                  <span>💧 ${(rm.liquidKW || 0).toFixed(1)}kW · 💨 ${(rm.airKW || 0).toFixed(1)}kW</span>
+                </div>`
+              : ''
+          }
         </div>
 
         <div class="rack-svg-shell">
@@ -7513,6 +8154,7 @@ class RackCanvasController {
               <pattern id="ventPattern" width="5" height="5" patternUnits="userSpaceOnUse">
                 <circle cx="2" cy="2" r="0.9" fill="#334155"/>
               </pattern>
+              ${thermalDefsSvg}
             </defs>
             <!-- Outer Heavy Steel Cabinet Frame -->
             <rect x="2" y="2" width="${RULER_W * 2 + RACK_BODY_W - 4}" height="${svgH - 4}" rx="6"
@@ -7535,6 +8177,8 @@ class RackCanvasController {
             <rect x="${RULER_W * 2 + RACK_BODY_W - 44}" y="${svgH - 4}" width="26" height="4" rx="1" fill="#334155" pointer-events="none"/>
             <!-- Fabric Topology Overlay -->
             <g class="topology-layer" pointer-events="none">${topoSvg}</g>
+            <!-- Per-Rack Vertical Infrared Heatmap Profile -->
+            ${thermalProfileSvg}
             <!-- Drop Ghost Layer (pointer-events:none prevents dragover/dragleave flicker!) -->
             <g class="ghost-layer" pointer-events="none"></g>
           </svg>
@@ -10321,9 +10965,69 @@ class CatalogPanelController {
     this.callbacks = callbacks;
     this.activeFilter = 'all';
     this.searchQuery = '';
+    this.addMenuOpen = false;
+    try {
+      this.collapsed = localStorage.getItem('orv3_catalog_collapsed') === '1';
+    } catch {
+      this.collapsed = false;
+    }
+  }
+
+  _syncWorkspaceCollapse() {
+    const ws = this.containerEl.closest('.workspace');
+    if (ws) ws.classList.toggle('catalog-collapsed', this.collapsed);
+    this.containerEl.classList.toggle('is-collapsed', this.collapsed);
+  }
+
+  setCollapsed(next) {
+    this.collapsed = !!next;
+    if (this.collapsed) this.addMenuOpen = false;
+    try {
+      localStorage.setItem('orv3_catalog_collapsed', this.collapsed ? '1' : '0');
+    } catch {}
+    this._syncWorkspaceCollapse();
+    this.render(this.store.getState());
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 220);
+  }
+
+  closeAddMenu() {
+    if (!this.addMenuOpen) return;
+    this.addMenuOpen = false;
+    const pop = this.containerEl.querySelector('#catalogAddPopover');
+    const caret = this.containerEl.querySelector('#catalogAddCaret');
+    if (pop) pop.classList.remove('open');
+    if (caret) caret.textContent = '▾';
   }
 
   render(state) {
+    this._syncWorkspaceCollapse();
+
+    if (this.collapsed) {
+      const compareCat = this.activeFilter === 'all' || this.activeFilter === 'custom' ? 'compute_gpu' : this.activeFilter;
+      this.containerEl.innerHTML = `
+        <div class="catalog-collapsed-rail">
+          <button class="rail-expand-btn" id="expandCatalogBtn" title="展開硬體元件庫">
+            <span class="rail-arrow">▶</span>
+            <span class="rail-label">元件庫</span>
+          </button>
+          <div class="rail-bottom-actions">
+            <button class="rail-icon-btn" id="railOpenAddBtn" title="新增 / 組合元件">＋</button>
+            <button class="rail-icon-btn" id="railOpenCompareBtn" data-open-compare="${compareCat}" title="開啟各類產品優劣比較表">📊</button>
+          </div>
+        </div>
+      `;
+      this.containerEl.querySelector('#expandCatalogBtn')?.addEventListener('click', () => this.setCollapsed(false));
+      this.containerEl.querySelector('#railOpenAddBtn')?.addEventListener('click', () => {
+        this.setCollapsed(false);
+        this.addMenuOpen = true;
+        this.render(this.store.getState());
+      });
+      this.containerEl.querySelector('#railOpenCompareBtn')?.addEventListener('click', (e) => {
+        this.callbacks.onOpenCompare?.(e.currentTarget.dataset.openCompare);
+      });
+      return;
+    }
+
     const q = this.searchQuery.trim().toLowerCase();
     const nicsList = state.nics || [];
 
@@ -10485,19 +11189,50 @@ class CatalogPanelController {
 
     const totalShown = filteredAssets.length + filteredNics.length;
     const totalAll = state.assets.length + nicsList.length;
+    const activeTabObj = FILTER_TABS.find((t) => t.id === this.activeFilter) || FILTER_TABS[0];
+    const compareTarget =
+      this.activeFilter === 'all' || this.activeFilter === 'custom' ? 'compute_gpu' : this.activeFilter;
+    const compareTitleLabel =
+      this.activeFilter === 'all' || this.activeFilter === 'custom' ? '8 大產品分類' : activeTabObj.label;
 
     this.containerEl.innerHTML = `
       <div class="panel-header">
         <div class="panel-title-row">
-          <span class="panel-title">硬體元件庫</span>
-          <span class="panel-count">${totalShown} / ${totalAll}</span>
+          <div class="panel-title-left">
+            <span class="panel-title">硬體元件庫</span>
+            <span class="panel-count">${totalShown} / ${totalAll}</span>
+          </div>
+          <button class="catalog-collapse-btn" id="collapseCatalogBtn" title="往左隱藏元件庫以釋放畫布空間">◀ 隱藏</button>
         </div>
-        <div class="studio-launch-grid five-btns">
-          <button class="studio-btn accent-green" data-open-studio="gpu">${icon('plus', 11)} GPU</button>
-          <button class="studio-btn accent-blue" data-open-studio="cpu">${icon('plus', 11)} CPU</button>
-          <button class="studio-btn accent-cyan" data-open-studio="nic">${icon('plus', 11)} NIC</button>
-          <button class="studio-btn accent-orange" data-open-studio="switch">${icon('plus', 11)} Switch</button>
-          <button class="studio-btn accent-purple full-span" data-open-studio="server">${icon('plus', 12)} 組合自訂 AI Server / Tray</button>
+        <div class="catalog-add-wrap">
+          <button class="catalog-add-trigger" id="catalogAddTrigger" type="button">
+            <span>${icon('plus', 12)} 新增 / 組合元件</span>
+            <span id="catalogAddCaret">${this.addMenuOpen ? '▴' : '▾'}</span>
+          </button>
+          <div class="catalog-add-popover ${this.addMenuOpen ? 'open' : ''}" id="catalogAddPopover">
+            <div class="catalog-add-pop-title">選擇要建立的元件類型：</div>
+            <button type="button" class="catalog-add-opt" data-open-studio="gpu">
+              <span><span class="add-dot dot-green"></span>GPU / AI ASIC 加速器</span>
+              <span class="add-opt-arrow">→</span>
+            </button>
+            <button type="button" class="catalog-add-opt" data-open-studio="cpu">
+              <span><span class="add-dot dot-blue"></span>CPU 處理器</span>
+              <span class="add-opt-arrow">→</span>
+            </button>
+            <button type="button" class="catalog-add-opt" data-open-studio="nic">
+              <span><span class="add-dot dot-orange"></span>NIC / SuperNIC / DPU</span>
+              <span class="add-opt-arrow">→</span>
+            </button>
+            <button type="button" class="catalog-add-opt" data-open-studio="switch">
+              <span><span class="add-dot dot-cyan"></span>交換機 (Eth / PCIe / Scale-Up)</span>
+              <span class="add-opt-arrow">→</span>
+            </button>
+            <div class="dropdown-sep"></div>
+            <button type="button" class="catalog-add-opt is-featured" data-open-studio="server">
+              <span><span class="add-dot dot-purple"></span>組合自訂 AI Server / Tray</span>
+              <span class="add-opt-arrow">→</span>
+            </button>
+          </div>
         </div>
         <div class="search-box">
           ${icon('search', 14)}
@@ -10510,11 +11245,15 @@ class CatalogPanelController {
               `<button class="filter-pill ${this.activeFilter === t.id ? 'active' : ''}" data-filter="${t.id}">${t.label}${t.id === 'nic' ? ` (${nicsList.length})` : ''}</button>`
           ).join('')}
         </div>
+        <div class="catalog-compare-bar">
+          <span class="catalog-compare-label" title="${escXml(compareTitleLabel)}">${escXml(compareTitleLabel)}</span>
+          <button type="button" class="catalog-compare-btn" id="openCompareMatrixBtn" data-open-compare="${compareTarget}" title="檢視此分類產品規格與優劣對照表">📊 比較優劣</button>
+        </div>
       </div>
       <div class="catalog-list">
         ${nicCardsHtml}
         ${assetCardsHtml}
-        ${!nicCardsHtml && !assetCardsHtml ? `<div class="empty-hint">找不到符合條件的硬體，可點上方按鈕自訂建立。</div>` : ''}
+        ${!nicCardsHtml && !assetCardsHtml ? `<div class="empty-hint">找不到符合條件的硬體，可點上方「新增 / 組合元件」自訂建立。</div>` : ''}
       </div>
     `;
 
@@ -10548,8 +11287,31 @@ class CatalogPanelController {
       });
     });
 
+    this.containerEl.querySelector('#collapseCatalogBtn')?.addEventListener('click', () => {
+      this.setCollapsed(true);
+    });
+
+    this.containerEl.querySelector('#catalogAddTrigger')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.addMenuOpen = !this.addMenuOpen;
+      const pop = this.containerEl.querySelector('#catalogAddPopover');
+      const caret = this.containerEl.querySelector('#catalogAddCaret');
+      if (pop) pop.classList.toggle('open', this.addMenuOpen);
+      if (caret) caret.textContent = this.addMenuOpen ? '▴' : '▾';
+    });
+
+    this.containerEl.querySelector('#catalogAddPopover')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    this.containerEl.querySelector('#openCompareMatrixBtn')?.addEventListener('click', (e) => {
+      this.closeAddMenu();
+      this.callbacks.onOpenCompare?.(e.currentTarget.dataset.openCompare);
+    });
+
     this.containerEl.querySelectorAll('[data-open-studio]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        this.closeAddMenu();
         this.callbacks.onOpenStudio?.(btn.dataset.openStudio, null);
       });
     });
@@ -12146,6 +12908,835 @@ class WizardModalController {
   }
 }
 
+// ===== src/ui/compareModal.js =====
+// ============================================================================
+// AI Rack Planner — Per-Category Product Pros & Cons Comparison Matrix Modal
+// Covers all 8 product categories with authentic specs, sorting, best-in-class
+// highlights, Pros / Cons analysis, and one-click Quick-Add / 3D inspection.
+// ============================================================================
+
+
+
+
+const COMPARE_TABS = [
+  { id: 'compute_gpu', label: 'AI GPU/ASIC' },
+  { id: 'compute_cpu', label: 'CPU/儲存' },
+  { id: 'nic', label: 'NIC / DPU' },
+  { id: 'switch_eth', label: 'Eth/IB SW' },
+  { id: 'switch_pcie', label: 'PCIe SW' },
+  { id: 'switch_scaleup', label: 'Scale-Up' },
+  { id: 'power', label: 'Power' },
+  { id: 'cooling', label: 'CDU液冷' },
+];
+
+// Curated authentic engineering Pros & Cons database keyed by catalog item ID
+const PROS_CONS_DB = {
+  // ---- AI GPU / ASIC Compute Trays ----
+  'srv-vr200-1ou': {
+    pros: 'NVLink 6 單櫃 260TB/s 最高互連密度；1OU 全液冷 + 4×1.6T ConnectX-9 + HBM4 旗艦算力',
+    cons: '單櫃功耗達 200kW 級門檻極高；必須全液冷與高壓 48kW HPR 配電，封閉生態單價最高',
+    bestFor: '超大型萬億參數 LLM 訓練與極致算力密度機房',
+  },
+  'srv-gb300-1ou': {
+    pros: 'Blackwell Ultra 288GB HBM3e/顆，推理與長上下文效能大幅領先 GB200；搭配 800G CX-8',
+    cons: '單櫃 ~145kW 需高功率 48kW HPR 電源與行級 CDU；軟硬體高度綁定 NVIDIA 生態',
+    bestFor: '次世代推理模型（Reasoning LLM）與旗艦訓練叢集',
+  },
+  'srv-gb200-1ou': {
+    pros: '量產最成熟的 72-GPU ORv3 機櫃方案；CUDA 與 NVLink 5 生態最完整、供應鏈齊全',
+    cons: '採 400G ConnectX-7 與 192GB HBM3e，頻寬與記憶體容量遜於 GB300 / Vera Rubin',
+    bestFor: '現階段主力商業化大規模 AI 訓練與推理部署',
+  },
+  'srv-nv-hgx-b200-8u': {
+    pros: '標準 19" EIA 42U 機櫃即可部署，支援氣液混合散熱，不需全面改建 21" ORv3 機房',
+    cons: '8U 高度體積大、單櫃僅 32 GPU（無跨節點 NVLink 盲插背板），Scale-Up 限單機 8 卡',
+    bestFor: '企業既有 19" 機房升級、中小規模 AI 叢集與快速上線',
+  },
+  'srv-amd-helios-1ou': {
+    pros: '1OU 單櫃 72× MI455X HBM4 超大記憶體；採開放 SUE/UALink + Pensando 800G 避免廠商鎖定',
+    cons: '單櫃功耗高達 ~240kW 液冷需求極高；ROCm 軟體工具鏈成熟度仍追趕 CUDA 中',
+    bestFor: '追求開放標準與超大 HBM4 容量的大型雲端 AI 訓練',
+  },
+  'srv-amd-helios-2ou': {
+    pros: '2OU 高度相容標準 48OU 130kW 機櫃與機櫃內 CDU，搭配 Broadcom TH-Ultra 開放 SUE 彈性高',
+    cons: '單櫃密度 48 GPU 低於 1OU 版（72 GPU），佔用較多機房地板空間',
+    bestFor: '既有 120–130kW ORv3 機房導入開放式 AMD + Broadcom 叢集',
+  },
+  'srv-amd-mi355x-4ou': {
+    pros: '單機 8× MI355X OAM 高 HBM3e 容量（2.3TB/台），適合大模型推論與 UALink 開放互連',
+    cons: '4OU 高度較高且單台重 72kg，單櫃僅容納 6 台（48 GPU），維護搬運較吃力',
+    bestFor: '高記憶體需求推論（DeepSeek/Llama 大模型）與開放乙太網叢集',
+  },
+  'srv-tpu-v7-2ou': {
+    pros: 'Ironwood 針對大規模推論最佳化；搭配 Google MEMS OCS 3D Torus 全光互連功耗極低、性價比高',
+    cons: '僅限 Google Cloud 體系使用、不對外零售硬體，且軟體須透過 JAX / PyTorch XLA',
+    bestFor: 'Google Cloud 超大規模推論與多維 3D Torus 分散式訓練',
+  },
+  'srv-tpu-v5p-2ou': {
+    pros: '單台 8 顆 TPU v5p 液冷高密度，4800GB/s ICI 互連成熟穩定，TCO 表現優異',
+    cons: '世代較 v7 舊、單晶片 FP8/HBM 規格落後新世代，同樣限 Google 生態',
+    bestFor: '成熟穩定的大規模 TPU 訓練與成本導向工作負載',
+  },
+  'srv-aws-trn3-2ou': {
+    pros: '3nm ASIC 能效比極佳，雙櫃綁定 144 顆 Trn3 UltraServer 支援 NeuronLink v4 + EFA v4',
+    cons: '僅限 AWS 雲端與 Neuron SDK 生態，需要 52OU 加高客製機櫃才能達 72 顆/櫃',
+    bestFor: 'AWS 雲端原生大模型訓練與高性價比推論',
+  },
+  'srv-gaudi3-4ou': {
+    pros: '晶片內建原生 RoCEv2 乙太網（省獨立 AI NIC 成本與 PCIe 瓶頸），單價具競爭力',
+    cons: '單晶片算力與 HBM2e 頻寬落後 HBM3e/HBM4 旗艦 GPU；4OU 體積大且生態市佔較小',
+    bestFor: '預算敏感、全標準乙太網架構的企業 AI 推論與微調',
+  },
+  'srv-msft-maia200-2ou': {
+    pros: '3nm 客製 ASIC 內建原生 ATL 乙太網直出 8×800G，採全乙太網 2-Tier 簡化網路架構',
+    cons: '微軟 Azure 內部專用硬體，外部企業無法直接採購或獨立維護',
+    bestFor: 'Azure OpenAI 推論與微軟自研模型內部算力基礎設施',
+  },
+  'srv-huawei-cm384-2ou': {
+    pros: '搭配 UB 全光交換機可跨 16 櫃組成 384 顆 NPU 單一超節點，以光互連突破單櫃極限',
+    cons: '單晶片算力與能效不及國際最新 3nm GPU，需 16 櫃連排占地大且受限 CANN 生態',
+    bestFor: '大規模自主可控算力中心與跨櫃超大 Scale-Up 訓練',
+  },
+  'srv-open-sue-2ou': {
+    pros: '完全中立開放參考平台，相容 Broadcom SUE / PCIe Gen6 / UALink，適合客製 ASIC 評估',
+    cons: '屬通用參考設計，實際量產需另行完成散熱冷板、韌體與驅動整合',
+    bestFor: 'CSP 自研 XPU/ASIC 初期架構模擬與多供應商比較',
+  },
+
+  // ---- CPU / Head / Storage Nodes ----
+  'srv-cpu-epyc-2ou': {
+    pros: '雙路 256 核心 Turin 超高執行緒密度，PCIe Gen5 通道充裕，4×400G 適合 AI 控制與前處理',
+    cons: '純風冷 2OU 在滿載下散熱需求達 1.5kW，缺乏內建硬體 DPU 零信任隔離（需選配）',
+    bestFor: 'Kubernetes / Slurm 排程控制面、資料前處理與 AI Head 節點',
+  },
+  'srv-cpu-xeon-2ou': {
+    pros: '支援高頻寬 MRDIMM 記憶體與內建 AMX AI 加速，標配 Intel E2100 IPU 強化安全卸載',
+    cons: '單台預估成本高於同級 EPYC Head，滿載功耗略高',
+    bestFor: '記憶體頻寬敏感的資料載入、企業級 AI Head 與混合雲安全卸載',
+  },
+  'srv-nvme-storage-2ou': {
+    pros: '2OU 塞入 24 槽 E3.S NVMe + 4×400G RoCEv2，提供極高 GPUDirect Storage 吞吐餵給 GPU',
+    cons: '純風冷 1.6kW 需留意機櫃風冷上限，且高度依賴獨立前台/儲存交換機避免搶佔 AI 頻寬',
+    bestFor: 'Checkpointing 高速存檔、訓練資料集快取與全快閃儲存池',
+  },
+
+  // ---- Individual CPUs ----
+  'cpu-amd-epyc-venice': {
+    pros: '256 核 Zen 6 旗艦 x86 處理器，160 條 PCIe Gen6 通道直連多張 800G NIC 與 GPU 不卡頻寬',
+    cons: 'TDP 達 600W 需液冷或強化散熱，單顆成本高',
+    bestFor: '次世代 PCIe Gen6 AI 主機與高密度 Helios 計算托盤',
+  },
+  'cpu-amd-epyc-9755': {
+    pros: '128 核 Zen 5 成熟量產，12 通道 DDR5 頻寬優異，x86 生態與相容性極佳',
+    cons: 'PCIe 維持 Gen5（128 Lanes），面對多張 1.6T / Gen6 裝置需仰賴 PCIe Switch',
+    bestFor: '主流 AI Head、儲存節點與 8-GPU 伺服器主機',
+  },
+  'cpu-amd-epyc-9575f': {
+    pros: '高時脈 64 核專為 AI Host 調校，單核效能強避免 GPU Kernel Launch 瓶頸',
+    cons: '總核心數較少（64C），不適合純 CPU 密集計算任務',
+    bestFor: 'HGX B200 / MI355X 等 8-GPU 伺服器的高效能 Host CPU',
+  },
+  'cpu-nv-vera': {
+    pros: '88 核客製 Olympus ARM + NVLink-C2C 超高速記憶體一致性互連，專為 Rubin 設計',
+    cons: '僅隨 NVIDIA Vera Rubin 系統綁售，無法單獨採購用於 x86 平台',
+    bestFor: 'NVIDIA Vera Rubin NVL72 全液冷超節點',
+  },
+  'cpu-nv-grace': {
+    pros: '72 核 ARMv9 + 900GB/s NVLink-C2C 直連 Blackwell GPU，共享大記憶體池且能效優異',
+    cons: '僅限 NVIDIA GB200/GB300 系統，ARM 軟體棧偶需針對舊版 x86 工具重新編譯',
+    bestFor: 'NVIDIA GB200 / GB300 NVL72 計算托盤',
+  },
+  'cpu-intel-xeon-6980p': {
+    pros: '128 核 P-Core 支援 12 通道 MRDIMM 與 AMX 矩陣加速，單執行緒與記憶體頻寬出色',
+    cons: '500W TDP 功耗與單價偏高，PCIe 通道數（96 Lanes）少於同級 EPYC',
+    bestFor: 'Intel Gaudi 3 主機與高記憶體頻寬企業 AI 控制節點',
+  },
+  'cpu-ampere-one': {
+    pros: '192 核純雲原生 ARM64，每瓦核心數與多租戶隔離效能極佳、單價具優勢',
+    cons: '缺乏 x86 軟體相容性，AI Host 驅動生態不如 EPYC / Xeon 普及',
+    bestFor: '雲端微服務、輕量 CPU 推論與高密度控制平面',
+  },
+  'cpu-huawei-kunpeng-930': {
+    pros: '80 核 ARMv9 與 Ascend 910C / UB 匯流排深度整合，能效穩定',
+    cons: '僅限華為 CloudMatrix / 昇騰生態，外部相容性受限',
+    bestFor: 'Huawei CloudMatrix 384 超節點計算主機',
+  },
+
+  // ---- NIC / SuperNIC / DPU ----
+  'nic-nv-cx9': {
+    pros: '業界最高 1.6T 單卡速率 + PCIe Gen6 ×16 + 硬體 SHARP 集合運算，Scale-Out 瓶頸最小',
+    cons: '單價最高（~$5.8K）且 TDP 達 65W，需搭配 PCIe Gen6 主機與 1.6T 光學基礎設施',
+    bestFor: 'Vera Rubin 世代 1.6T 超大規模 AI 後端叢集',
+  },
+  'nic-nv-cx8': {
+    pros: '800G XDR IB / RoCEv2 雙模 + 內建 16 核 RISC-V DPA，GB300 與 HGX B200 黃金搭檔',
+    cons: '價格較開放乙太網卡高，需 PCIe Gen6 ×16 才能發揮全速',
+    bestFor: 'GB300 NVL72 / HGX B200 800G Scale-Out 網路',
+  },
+  'nic-nv-cx7': {
+    pros: '400G NDR IB / RoCEv2 最成熟穩定、功耗僅 25W、支援 PCIe Gen5 廣泛相容現有伺服器',
+    cons: '400G 單埠頻寬已逐步被 800G 取代，高密度 GPU 需較多張卡或犧牲每卡頻寬',
+    bestFor: 'GB200 NVL72、H100/H200 與成熟 400G AI 網路',
+  },
+  'nic-nv-bf4': {
+    pros: '整合 Grace CPU + 800G ConnectX-9，提供頂級多租戶零信任隔離與高速儲存卸載',
+    cons: '單卡功耗高達 95W 且成本高昂（~$6.5K），僅需部署於前台/儲存面不宜取代所有後端 NIC',
+    bestFor: '多租戶雲端 AI 前台隔離、ASTRA 安全與高速儲存卸載',
+  },
+  'nic-nv-bf3': {
+    pros: '成熟 400G DPU（16× ARM A78），完美隔離租戶前台流量與 NVMe-oF 儲存流量',
+    cons: '75W 功耗較純 NIC 高，需額外機箱散熱風道與 DOCA 軟體管理',
+    bestFor: 'GB200 / GB300 / HGX B200 獨立前台與儲存網路平面',
+  },
+  'nic-brcm-thor-ultra': {
+    pros: '業界首款 800G 開放 UEC 1.0 AI NIC，支援亂序封包(OoO)、SACK 與 PSP 加密，價格親民',
+    cons: '僅支援乙太網（不支援 InfiniBand），PCIe Gen6 主板相容性需對應最新世代',
+    bestFor: 'Broadcom Tomahawk 6 / Ultra 開放式 800G AI 乙太網叢集',
+  },
+  'nic-brcm-thor2': {
+    pros: '5nm 超低功耗（28W）與極高性價比（~$1.85K），RoCEv2 穩定度極受大型雲廠青睞',
+    cons: '僅 400G 速率，不支援最新 800G UEC 封包噴灑規格',
+    bestFor: 'AI Head、All-Flash NVMe 儲存與 400G 前台/後端經濟方案',
+  },
+  'nic-amd-vulcano': {
+    pros: '800G UEC + P4 可程式化引擎 + 多路徑可靠傳輸(MRC)，AMD Helios 官方原生最佳化',
+    cons: '軟體與驅動生態相對 NVIDIA ConnectX 較新，第三方交換機互通需驗證',
+    bestFor: 'AMD Helios MI455X / MI355X 800G 開放乙太網後端',
+  },
+  'nic-amd-pollara': {
+    pros: '首款符合 UEC 1.0 標準 400G P4 可程式化卡，支援智慧擁塞控制與低功耗（32W）',
+    cons: '400G 頻寬屬中階規格，較適合前台或 400G 叢集',
+    bestFor: 'AMD 平台前台管理網路、儲存通道或 400G 開放乙太網',
+  },
+  'nic-intel-e2100': {
+    pros: '16× Neoverse 核心支援硬體 Falcon 傳輸與 P4 vSwitch，大幅卸載主機 CPU 負載',
+    cons: '200G 速率明顯低於 400G/800G 主流 AI 卡，且功耗達 65W',
+    bestFor: '雲端基礎設施虛擬化、安全卸載與 Xeon Head 前台管理',
+  },
+  'nic-aws-nitro-efa': {
+    pros: '雙 400G（共 800G）硬體 SRD 多路徑傳輸，原生免 RDMA 嚴苛無損調參即可達高吞吐',
+    cons: 'AWS 專屬客製硬體，無法用於非 AWS 機房',
+    bestFor: 'AWS Trainium3 UltraServer 叢集 Scale-Out 網路',
+  },
+  'nic-google-titanium': {
+    pros: '雙 400G 硬體 Falcon 傳輸與主機安全/儲存全卸載，低延遲高可靠',
+    cons: 'Google 內部專用 IPU，無公開零售與第三方生態',
+    bestFor: 'Google Cloud TPU v7 主機網路與儲存平面',
+  },
+  'nic-huawei-hinic': {
+    pros: '400G RoCEv2 + UB 遙測整合，與 Kunpeng / Ascend 高度契合且成本低',
+    cons: '400G 速率且受限華為軟硬體生態',
+    bestFor: 'Huawei CloudMatrix 384 主機網路與儲存連線',
+  },
+
+  // ---- Ethernet / IB Switches ----
+  'sw-brcm-th6-2ou': {
+    pros: '3nm 102.4T（128×800G / 64×1.6T）業界超高密度，支援 UEC 與 AI Adaptive Routing，開放生態最廣',
+    cons: '功耗達 2.8kW 且需 75% 液冷輔助，插滿 800G/1.6T 光模塊時整機光學功耗高',
+    bestFor: '萬卡級開放乙太網 AI Leaf / Spine 核心骨幹',
+  },
+  'sw-marvell-t100-2ou': {
+    pros: '單晶片全光罩 102.4T + 512 通道 200G SerDes，持續延遲 <420ns 領先同級，原生開放 SONiC',
+    cons: '102.4T 白牌系統生態與量產案例較 Broadcom TH6 新，需 75% 液冷輔助',
+    bestFor: '極低尾延遲需求之 102.4T 開放 AI 乙太網（Scale-Out / Scale-Up）',
+  },
+  'sw-cisco-g300-2ou': {
+    pros: 'Cisco Silicon One G300 102.4T 全雙工架構，軟硬體支援度、企業維運與 SONiC/IOS-XR 雙軌彈性佳',
+    cons: '單機採購成本偏高（~$82K），液冷需求 75%',
+    bestFor: '大型企業 / CSP（如 Azure）高可靠度 102.4T AI Leaf-Spine',
+  },
+  'sw-arista-7060x6-2ou': {
+    pros: 'Arista EOS 穩定度業界標竿，內建 Cluster Load Balancing 與 LANZ 微突發精準監測',
+    cons: '整機單價較高（~$84K），較適合重視 EOS 維運體驗而非純白牌低價的團隊',
+    bestFor: 'Meta / 金融 / 企業級重視可觀測性與穩定維運的 AI 乙太網',
+  },
+  'sw-nv-spectrum6-cpo-2ou': {
+    pros: '102.4T 共封裝光學(CPO)免除交換機端 128 顆可插拔光模塊，大幅省電並提升光學可靠度',
+    cons: '90% 液冷剛需、單機貴（~$92K），光引擎不可現場單埠熱插拔更換，綁定 NVIDIA 生態',
+    bestFor: 'NVIDIA Vera Rubin 超大規模低功耗光學 AI 網路',
+  },
+  'sw-nv-qx800-2ou': {
+    pros: '115.2T XDR InfiniBand + SHARP v4 網內集合計算，AI 訓練通訊效率與無損表現為業界頂標',
+    cons: '72 埠數少於 128 埠乙太機種，專有 IB 協議成本高且不相容標準乙太網裝置',
+    bestFor: 'NVIDIA GB300 / 超算中心極致效能 AI 後端訓練網路',
+  },
+  'sw-nv-sn5600-2ou': {
+    pros: '純風冷 2OU 64×800G（可拆 128×400G），部署維運門檻低，完美支援 Spectrum-X 與 DPU 前台',
+    cons: '51.2T 容量為 102.4T 旗艦機種一半，超大叢集需較多交換機層級或台數',
+    bestFor: 'NVIDIA Spectrum-X 400G/800G 叢集、HGX 企業機櫃與 BlueField 前台/儲存',
+  },
+  'sw-brcm-th5-1ou': {
+    pros: '業界極高 1OU 空間密度（51.2T / 64×800G）、純風冷低成本（~$38K），最成熟 800G Leaf',
+    cons: '1OU 高密風冷風扇噪音與散熱吃緊；51.2T 頻寬已逐步被 102.4T 世代取代',
+    bestFor: '空間受限機櫃之 400G/800G ToR、前台/儲存平面與高性價比葉交換機',
+  },
+  'sw-marvell-tl10-2ou': {
+    pros: '5nm 可程式化 51.2T 低延遲（~500ns）、純風冷低功耗（1.38kW）、內建 P4 Flashlight INT 遙測',
+    cons: '佔用 2OU 高度（較 TH5 1OU 多 1OU），51.2T 世代埠數上限 64×800G',
+    bestFor: '重視開放 SONiC、深度 P4 封包遙測與低功耗風冷之 800G 叢集',
+  },
+  'sw-brcm-j4-2ou': {
+    pros: '3nm CoWoS-S 深度 HBM 緩衝 + 3.2T HyperPort，專治跨棟/跨區 100km 無損 Scale-Across DCI',
+    cons: '單價最高（~$88K）且功耗 2.9kW，不適合拿來當一般機櫃內短距 Leaf 交換機',
+    bestFor: '跨機房 / 跨園區 Multi-Cluster Scale-Across 互連與深緩衝 Spine',
+  },
+  'sw-brcm-j3ai-2ou': {
+    pros: 'Scheduled Fabric VOQ 排程架構完全消除擁塞尾延遲，免除繁瑣 PFC/ECN 手動調參',
+    cons: '容量僅 28.8T（36×800G），單埠成本與功耗密度不如新世代 TH6 / J4',
+    bestFor: '追求零掉包、免調參的無擁塞 RoCEv2 AI 後端（如 MI355X 叢集）',
+  },
+  'sw-oob-mgmt-1ou': {
+    pros: '超低功耗（180W）、48×10G/1G RJ45 專職 BMC / Redfish / CDU 帶外監控，隔離管理風險',
+    cons: '僅供管理控制面（1.6T），不可承載任何 AI 計算或高速儲存資料流量',
+    bestFor: '每一座機櫃必備之 BMC / OpenBMC / PDU / CDU 帶外管理交換機',
+  },
+
+  // ---- PCIe Gen6 Switches ----
+  'sw-brcm-pex90144-1ou': {
+    pros: '業界極低 ~90ns 切換延遲、支援 ExpressFabric 與 NTB 2.0，Broadcom PCIe 交換穩定度標竿',
+    cons: '144-Lane 基數較小（18 埠），連接多節點 Scale-Up 時單櫃需部署較多台（如 5 台）',
+    bestFor: '超低延遲點對點 PCIe Gen6 互連與可組合式 CXL / AI 架構',
+  },
+  'sw-astera-scorpio-x-1ou': {
+    pros: '單台 320-Lane 超高基數（40 埠）減少交換機台數，支援硬體 Hypercast 與網內集合運算',
+    cons: '延遲 ~110ns 略高於 PEX90144，單台成本與功耗略高（720W）',
+    bestFor: '高密度多卡 Scale-Up 互連、減少機櫃 U 數佔用與 COSMOS 診斷管理',
+  },
+
+  // ---- Scale-Up Switches ----
+  'sw-brcm-th-ultra-1ou': {
+    pros: '250ns 極低延遲開放標準乙太網（SUE），支援 LLR/CBFC/網內集合，跨廠商 GPU/ASIC 皆可用',
+    cons: '需計算節點端支援 SUE / UEC 協議棧，純裸銅有效距離受限機櫃內短距',
+    bestFor: 'AMD Helios、Azure Maia 200 與開放標準 AI 機櫃 Scale-Up',
+  },
+  'sw-nv-nvlink6-1ou': {
+    pros: '單櫃 9 台合力提供 260 TB/s 記憶體語意互連，盲插銅背板免除外部手插線纜維護極佳',
+    cons: '專有封閉架構僅相容 Vera Rubin 托盤，單台功耗高達 2.4kW 且須 95% 液冷',
+    bestFor: 'NVIDIA Vera Rubin VR200 NVL72 超高頻寬機櫃內互連',
+  },
+  'sw-nv-nvlink5-1ou': {
+    pros: '130 TB/s 成熟量產 NVLink 5 銅纜背板，72 顆 GPU 共享統一記憶體空間效能無可匹敵',
+    cons: '封閉生態僅限 GB200/GB300，9 台居中配置限制機櫃佈局彈性並須搭配專用銅纜背匣',
+    bestFor: 'NVIDIA GB200 / GB300 NVL72 整機櫃算力池',
+  },
+  'sw-ualink-1ou': {
+    pros: '跨大廠（AMD/Intel/AWS/Google 等）開放 Load/Store 記憶體語意標準，打破專有鎖定',
+    cons: '屬 UALink 1.0 新興標準，晶片量產供應與軟體工具成熟度仍在快速推進中',
+    bestFor: '次世代跨廠商開放式 Scale-Up AI 機櫃規劃',
+  },
+  'sw-google-ocs-2ou': {
+    pros: 'MEMS 微鏡全光交換零電光轉換，功耗極低（<140W！），可動態重構 3D Torus 拓撲繞過故障節點',
+    cons: '屬電路級光交換（毫秒級切換）非封包交換，僅適合 Google TPU 等規則拓撲架構',
+    bestFor: 'Google TPU v7 Cube 超低功耗全光互連與高可用動態重構',
+  },
+  'sw-aws-neuronswitch-1ou': {
+    pros: '專為 Trainium3 雙櫃 144 顆 ASIC 綁定優化，支援 PCIe Gen6 + NeuronLink v4 低延遲互連',
+    cons: 'AWS 專屬架構，不開放第三方硬體接入',
+    bestFor: 'AWS Trainium3 UltraServer NL144 雙櫃超節點',
+  },
+  'sw-huawei-ub-2ou': {
+    pros: '102.4T 全光 Unified Bus 突破銅纜距離限制，支援跨 16 櫃組成 384 顆 NPU 統一互連域',
+    cons: '需獨立 4 座交換機櫃與海量光模塊/光纖，整體佔地、光學成本與佈線複雜度高',
+    bestFor: 'Huawei CloudMatrix 384 跨機櫃全光超大 Scale-Up 叢集',
+  },
+
+  // ---- Power Shelves & BBU ----
+  'pwr-orv3-48kw-2ou': {
+    pros: '48kW 高功率密度（N+1 40kW），50V/48V HPR 專治 140–250kW 超高密度液冷機櫃',
+    cons: '佔用 2OU 高度且單台重 36kg，需高安培三相配電母線配合',
+    bestFor: 'GB300、Vera Rubin、AMD Helios 等 >130kW 高功耗 ORv3 機櫃',
+  },
+  'pwr-orv3-33kw-1ou': {
+    pros: '僅 1OU 超薄高度、高效率 97.5% 48V ORv3 匯流排供電，佈局靈活度最佳',
+    cons: '單台額定 33kW（N+1 27.5kW），在 150kW+ 機櫃中需疊放較多台數',
+    bestFor: 'GB200、網路櫃、標準 60–130kW ORv3 機櫃與空間精算配置',
+  },
+  'pwr-orv3-bbu-1ou': {
+    pros: '1OU 即提供 15kW 48V 瞬時電池備援，抵禦電網壓降並大幅減少機房集中式 UPS 損失',
+    cons: '僅提供約 4 分鐘橋接（須搭配發電機），且鋰電池具壽命週期與安規維護考量',
+    bestFor: '防止 AI 訓練因瞬間斷電中斷、高可靠度 ORv3 機櫃標配',
+  },
+
+  // ---- Cooling / CDU / Thermal ----
+  'cool-cdu-150kw-4ou': {
+    pros: '機櫃內自給自足 150kW 液液熱交換（180 LPM），免額外佔用行級 CDU 地板機櫃位置',
+    cons: '佔用機櫃底部 4OU 空間且重達 95kg，超過 150kW 的旗艦機櫃會遇到散熱瓶頸',
+    bestFor: '100–140kW 獨立式液冷機櫃（MI355X、Gaudi 3、SUE 叢集）',
+  },
+  'cool-cdu-250kw-6ou': {
+    pros: '機櫃內即可扛住 250kW 超高熱負載（380 LPM），無須獨立 Row CDU 即可支援旗艦算力',
+    cons: '佔用高達 6OU 寶貴機櫃空間且重達 115kg，會壓縮可安裝的計算托盤數量',
+    bestFor: '無行級 CDU 設施但需部署 180–240kW 高密液冷的獨立機櫃',
+  },
+  'cool-row-manifold-2ou': {
+    pros: '僅佔 2OU 且可承載 350kW（520 LPM），將泵浦與熱交換器移至行尾，最大化機櫃算力空間',
+    cons: '必須依賴機房端已建置的行級 CDU（Row CDU / Sidecar）與二級冰水管路',
+    bestFor: 'GB200/GB300/Vera Rubin/Helios 等整排標準化大型 AI 機房',
+  },
+  'sw-meta-rmc-1ou': {
+    pros: '1OU 整合多區漏液偵測、流量即時監控與異常自動斷流閥，大幅降低液冷機櫃漏液風險',
+    cons: '不具備主動散熱能力（須搭配 CDU / Manifold），額外佔用 1OU',
+    bestFor: 'Meta Catalina 與重視液冷運維安全的高密度 ORv3 機櫃',
+  },
+};
+
+function autoProsCons(item, spec, kind) {
+  if (PROS_CONS_DB[item.id]) return PROS_CONS_DB[item.id];
+  if (kind === 'nic') {
+    const pro = `${item.bandwidthGbps || item.portSpeedG}G 速率 · PCIe Gen${item.pcieGen || 6} ×${item.pcieLanes || 16} · ${item.protocol || '標準 AI 協議'}`;
+    const con = item.tdpW >= 60 ? `功耗較高 (${item.tdpW}W)，需留意散熱氣流` : `自訂規格，請確認與目標交換機及主機相容性`;
+    return { pros: pro, cons: con, bestFor: item.isCustom ? '自訂專案網路配置' : '一般 AI 網路連線' };
+  }
+  if (kind === 'cpu') {
+    return {
+      pros: `${item.cores} 核心 · ${item.pcieLanes || 128} 條 PCIe Gen${item.pcieGen || 5} 通道`,
+      cons: `TDP ${item.tdpW}W，需對應散熱與主機板腳位`,
+      bestFor: item.isCustom ? '自訂主機處理器' : 'AI 主機與控制節點',
+    };
+  }
+  if (spec?.switchSpec) {
+    const sw = spec.switchSpec;
+    return {
+      pros: `${sw.bandwidthTbps}T 頻寬 (${sw.ports}×${sw.portSpeedG}G)${sw.latencyNs ? ` · ${sw.latencyNs}ns 低延遲` : ''}`,
+      cons: `${spec.powerKW.toFixed(1)} kW 功耗${spec.liquidSharePct > 0 ? `（需液冷 ${spec.liquidSharePct}%）` : '（風冷散熱）'}`,
+      bestFor: '自訂網路拓撲配置',
+    };
+  }
+  return {
+    pros: `${item.uHeight}OU 規格 · ${spec?.accCount ? `${spec.accCount}× 加速器` : '彈性自訂模組'}`,
+    cons: `單台功耗 ${spec ? spec.powerKW.toFixed(1) : '—'} kW，請確認機櫃電力與散熱裕度`,
+    bestFor: item.isCustom ? '自訂硬體評估' : '機櫃佈局選用',
+  };
+}
+class CompareModalController {
+  constructor(modalRootEl, store, callbacks = {}) {
+    this.root = modalRootEl;
+    this.store = store;
+    this.callbacks = callbacks;
+    this.activeTab = 'compute_gpu';
+    this.sortKey = null;
+    this.sortDir = 'desc';
+    this.search = '';
+    this.isOpen = false;
+  }
+
+  open(category = 'compute_gpu') {
+    const valid = COMPARE_TABS.some((t) => t.id === category);
+    this.activeTab = valid ? category : 'compute_gpu';
+    this.sortKey = null;
+    this.sortDir = 'desc';
+    this.search = '';
+    this.isOpen = true;
+    this.render();
+  }
+
+  close() {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    this.root.innerHTML = '';
+  }
+
+  _getTabRows(state) {
+    const q = this.search.trim().toLowerCase();
+    const rows = [];
+
+    if (this.activeTab === 'nic') {
+      for (const n of state.nics || []) {
+        const pc = autoProsCons(n, null, 'nic');
+        rows.push({
+          kind: 'nic',
+          id: n.id,
+          name: n.shortName || n.name,
+          fullName: n.name,
+          vendor: n.vendor,
+          isCustom: !!n.isCustom,
+          m1: `${n.bandwidthGbps || n.portSpeedG}G (${n.portsPerCard || 1}×${n.portSpeedG}G)`,
+          m1Sort: n.bandwidthGbps || n.portSpeedG || 0,
+          m2: `PCIe${n.pcieGen || 6}×${n.pcieLanes || 16} · ${n.tdpW}W`,
+          m2Sort: n.tdpW || 0,
+          m3: `${n.nicRole || 'NIC'} · ${n.protocol || ''}`,
+          cost: n.unitCostUsd || 0,
+          pros: pc.pros,
+          cons: pc.cons,
+          bestFor: pc.bestFor,
+        });
+      }
+    } else if (this.activeTab === 'compute_cpu') {
+      // Include both CPU/Storage Rack Nodes AND Standalone CPU Processors
+      for (const a of state.assets.filter((x) => x.category === 'compute_cpu')) {
+        const spec = resolveAssetSpecs(a, state);
+        const pc = autoProsCons(a, spec, 'asset');
+        rows.push({
+          kind: 'asset',
+          id: a.id,
+          name: a.shortName || a.name,
+          fullName: a.name,
+          vendor: a.vendor,
+          isCustom: !!a.isCustom,
+          tag: '系統節點',
+          m1: `${spec.cpuCount}× ${spec.cpu?.name?.replace(/AMD |Intel /g, '').replace(/\s*\(.*$/, '') || 'CPU'} (${spec.cpuCores || 0}C)`,
+          m1Sort: spec.cpuCores || 0,
+          m2: `${spec.powerKW.toFixed(1)} kW · ${a.uHeight}OU · ${spec.liquidSharePct > 0 ? `DLC ${spec.liquidSharePct}%` : 'AIR'}`,
+          m2Sort: spec.powerKW || 0,
+          m3: `${spec.nicCount || 0}× ${spec.nic?.shortName || 'NIC'} (${spec.nicPorts}×${spec.nicSpeedG}G)`,
+          cost: spec.unitCostUsd || 0,
+          pros: pc.pros,
+          cons: pc.cons,
+          bestFor: pc.bestFor,
+        });
+      }
+      for (const c of state.cpus || []) {
+        const pc = autoProsCons(c, null, 'cpu');
+        rows.push({
+          kind: 'cpu',
+          id: c.id,
+          name: c.name,
+          fullName: c.name,
+          vendor: c.vendor,
+          isCustom: !!c.isCustom,
+          tag: 'CPU 晶片',
+          m1: `${c.cores} 核 · ${c.arch || 'CPU'}`,
+          m1Sort: c.cores || 0,
+          m2: `${c.tdpW}W TDP · PCIe${c.pcieGen || 5}×${c.pcieLanes || 128}`,
+          m2Sort: (c.tdpW || 0) / 1000,
+          m3: `${c.memChannels || 12}ch 記憶體 · 單顆處理器`,
+          cost: c.unitCostUsd || 0,
+          pros: pc.pros,
+          cons: pc.cons,
+          bestFor: pc.bestFor,
+        });
+      }
+    } else {
+      const assets = state.assets.filter((a) => {
+        if (this.activeTab === 'switch_eth') {
+          return a.category === 'switch_eth' || a.category === 'switch_mgmt';
+        }
+        return a.category === this.activeTab;
+      });
+      for (const a of assets) {
+        const spec = resolveAssetSpecs(a, state);
+        const pc = autoProsCons(a, spec, 'asset');
+        let m1 = '', m1Sort = 0, m2 = '', m2Sort = 0, m3 = '';
+        if (this.activeTab === 'compute_gpu') {
+          m1 = `${spec.accCount}× ${spec.acc?.name?.replace(/NVIDIA |AMD Instinct |Google |AWS |Intel |Microsoft |Huawei /g, '').replace(/\s*\(.*$/, '') || 'XPU'} · ${spec.hbmGB || 0}GB HBM`;
+          m1Sort = spec.hbmGB || 0;
+          m2 = `${spec.powerKW.toFixed(1)} kW · ${a.uHeight}OU · ${spec.liquidSharePct > 0 ? `DLC ${spec.liquidSharePct}%` : 'AIR'}`;
+          m2Sort = spec.powerKW || 0;
+          const nicTxt = spec.nic && spec.nicCount > 0
+            ? `${spec.nicCount}× ${spec.nic.shortName}`
+            : (spec.isIntegratedNic ? `On-Die ${spec.nicPorts}×${spec.nicSpeedG}G` : '無獨立 NIC');
+          m3 = `${nicTxt}${a.scaleUpProtocol ? ` · ${a.scaleUpProtocol}` : ''}`;
+        } else if (this.activeTab === 'switch_eth' || this.activeTab === 'switch_pcie' || this.activeTab === 'switch_scaleup') {
+          const sw = spec.switchSpec || {};
+          m1 = `${sw.bandwidthTbps || 0}T · ${sw.ports || 0}×${sw.portSpeedG || 0}G${sw.latencyNs ? ` · ${sw.latencyNs}ns` : ''}`;
+          m1Sort = sw.bandwidthTbps || 0;
+          m2 = `${spec.powerKW.toFixed(2)} kW · ${a.uHeight}OU · ${spec.liquidSharePct > 0 ? `DLC ${spec.liquidSharePct}%` : 'AIR'}`;
+          m2Sort = spec.powerKW || 0;
+          m3 = `${sw.protocol || sw.chipset || ''}`;
+        } else if (this.activeTab === 'power') {
+          const pw = spec.powerSpec || {};
+          const kw = pw.ratedKW || pw.backupKW || 0;
+          const n1 = pw.psuCount && pw.psuUnitKW ? +((pw.psuCount - 1) * pw.psuUnitKW).toFixed(1) : kw;
+          m1 = pw.ratedKW ? `額定 ${pw.ratedKW}kW (N+1 ${n1}kW)` : `備援 ${pw.backupKW}kW (${pw.holdMin || 4} min)`;
+          m1Sort = kw;
+          m2 = `${a.uHeight}OU · ${a.weightKg} kg · 效率 ${Math.round((pw.efficiency || 0.97) * 100)}%`;
+          m2Sort = a.uHeight;
+          m3 = pw.psuCount ? `${pw.psuCount}× ${pw.psuUnitKW}kW 48V ORv3` : '48V DC Busbar 直掛備援';
+        } else if (this.activeTab === 'cooling') {
+          const cl = spec.coolingSpec || {};
+          m1 = cl.capacityKW ? `${cl.capacityKW} kW · ${cl.maxFlowLpm} LPM` : '漏液偵測與多區流量控制';
+          m1Sort = cl.capacityKW || 0;
+          m2 = `${a.uHeight}OU · ${a.weightKg} kg · ${spec.powerKW.toFixed(2)} kW 泵浦`;
+          m2Sort = spec.powerKW || 0;
+          m3 = a.description?.slice(0, 38) || 'ORv3 液冷系統';
+        }
+        rows.push({
+          kind: 'asset',
+          id: a.id,
+          name: a.shortName || a.name,
+          fullName: a.name,
+          vendor: a.vendor,
+          isCustom: !!a.isCustom,
+          m1, m1Sort, m2, m2Sort, m3,
+          cost: spec.unitCostUsd || 0,
+          pros: pc.pros,
+          cons: pc.cons,
+          bestFor: pc.bestFor,
+        });
+      }
+    }
+
+    const filtered = q
+      ? rows.filter((r) =>
+          [r.name, r.fullName, r.vendor, r.m1, r.m2, r.m3, r.pros, r.cons, r.bestFor]
+            .join(' ')
+            .toLowerCase()
+            .includes(q)
+        )
+      : rows;
+
+    if (this.sortKey) {
+      const mul = this.sortDir === 'asc' ? 1 : -1;
+      filtered.sort((a, b) => {
+        if (this.sortKey === 'name') return a.name.localeCompare(b.name) * mul;
+        return ((a[this.sortKey] || 0) - (b[this.sortKey] || 0)) * mul;
+      });
+    }
+
+    return filtered;
+  }
+
+  _colHeaders() {
+    switch (this.activeTab) {
+      case 'compute_gpu':
+        return { m1: '加速器 / HBM', m2: '功耗 / 高度 / 散熱', m3: '網路 NIC / Scale-Up' };
+      case 'compute_cpu':
+        return { m1: '處理器 / 核心數', m2: '功耗 / 規格', m3: 'I/O 網路 / 定位' };
+      case 'nic':
+        return { m1: '頻寬 / 埠數', m2: 'PCIe / TDP', m3: '角色與協議' };
+      case 'switch_eth':
+      case 'switch_pcie':
+      case 'switch_scaleup':
+        return { m1: '容量 / 埠數 / 延遲', m2: '功耗 / 高度 / 散熱', m3: '協議與特性' };
+      case 'power':
+        return { m1: '額定 / N+1 容量', m2: '高度 / 重量 / 效率', m3: '模組配置' };
+      case 'cooling':
+        return { m1: '散熱容量 / 流量', m2: '高度 / 重量 / 功耗', m3: '系統架構' };
+      default:
+        return { m1: '核心規格', m2: '功耗 / 高度', m3: '協議特性' };
+    }
+  }
+
+  render() {
+    if (!this.isOpen) return;
+    const state = this.store.getState();
+    const rows = this._getTabRows(state);
+    const cols = this._colHeaders();
+    const maxM1 = rows.reduce((m, r) => Math.max(m, r.m1Sort || 0), 0);
+
+    const sortArrow = (key) => {
+      if (this.sortKey !== key) return '<span class="cmp-sort-idle">⇅</span>';
+      return `<span class="cmp-sort-active">${this.sortDir === 'desc' ? '▼' : '▲'}</span>`;
+    };
+
+    this.root.innerHTML = `
+      <div class="modal-backdrop" id="compareBackdrop">
+        <div class="modal-dialog compare-dialog" role="dialog" aria-label="產品規格與優劣比較表">
+          <div class="modal-header">
+            <div class="modal-title-group">
+              <span class="modal-badge">PRODUCT MATRIX</span>
+              <h3>各類硬體規格與優劣比較表</h3>
+            </div>
+            <div class="cmp-header-right">
+              <div class="search-box cmp-search-box">
+                ${icon('search', 13)}
+                <input type="text" id="compareSearchInput" placeholder="篩選廠商、型號、關鍵字..." value="${escXml(this.search)}" />
+                ${this.search ? `<button class="clear-search" id="clearCompareSearch">${icon('x', 12)}</button>` : ''}
+              </div>
+              <button class="icon-btn" id="closeCompareBtn" title="關閉 (Esc)">${icon('x', 16)}</button>
+            </div>
+          </div>
+
+          <div class="studio-tabs cmp-tabs">
+            ${COMPARE_TABS.map(
+              (t) =>
+                `<button class="studio-tab ${this.activeTab === t.id ? 'active' : ''}" data-cmp-tab="${t.id}">${t.label}</button>`
+            ).join('')}
+          </div>
+
+          <div class="cmp-body">
+            <div class="cmp-table-wrap">
+              <table class="cmp-table">
+                <thead>
+                  <tr>
+                    <th class="cmp-sortable" data-sort="name" style="width:17%">型號 / 廠商 ${sortArrow('name')}</th>
+                    <th class="cmp-sortable" data-sort="m1Sort" style="width:15%">${cols.m1} ${sortArrow('m1Sort')}</th>
+                    <th class="cmp-sortable" data-sort="m2Sort" style="width:13%">${cols.m2} ${sortArrow('m2Sort')}</th>
+                    <th class="cmp-sortable" data-sort="cost" style="width:8%">單價 ${sortArrow('cost')}</th>
+                    <th style="width:19%">✅ 優勢 (Pros)</th>
+                    <th style="width:18%">⚠️ 劣勢 / 注意 (Cons)</th>
+                    <th style="width:10%">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${
+                    rows.length === 0
+                      ? `<tr><td colspan="7" class="empty-hint">找不到符合條件的產品項目</td></tr>`
+                      : rows
+                          .map((r) => {
+                            const vt = VENDOR_THEMES[r.vendor] || VENDOR_THEMES.Custom;
+                            const vText =
+                              state.theme === 'light'
+                                ? vt.accentLight || vt.accent
+                                : vt.accentDarkText || vt.accent;
+                            const isTop = maxM1 > 0 && r.m1Sort === maxM1 && rows.length > 1;
+                            const actionBtns =
+                              r.kind === 'asset'
+                                ? `<button class="mini-btn primary" data-cmp-add="${r.id}" title="快速加入 1 台至目前機櫃">+1</button>
+                                   <button class="mini-btn" data-cmp-3d="${r.id}" title="3D 開蓋檢視">${icon('cube', 11)} 3D</button>`
+                                : r.kind === 'nic'
+                                ? `<button class="mini-btn primary" data-cmp-use-nic="${r.id}" title="以此 NIC/DPU 組合新 Server">組合</button>`
+                                : `<button class="mini-btn" data-cmp-use-cpu="${r.id}" title="在工作室檢視/複製此 CPU">客製</button>`;
+                            return `
+                              <tr>
+                                <td>
+                                  <div class="cmp-name-cell">
+                                    ${vendorLogoHtml(r.vendor, 18)}
+                                    <div class="cmp-name-meta">
+                                      <div class="cmp-item-name" title="${escXml(r.fullName)}">${escXml(r.name)}${r.isCustom ? ' <span class="custom-badge">CUSTOM</span>' : ''}</div>
+                                      <div class="cmp-item-vendor" style="color:${vText}">${escXml(r.vendor)}${r.tag ? ` · <span class="cmp-subtag">${r.tag}</span>` : ''}</div>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td class="cmp-mono">
+                                  <div>${escXml(r.m1)}${isTop ? ' <span class="cmp-top-badge">TOP</span>' : ''}</div>
+                                  <div class="cmp-m3-sub" title="${escXml(r.m3)}">${escXml(r.m3)}</div>
+                                </td>
+                                <td class="cmp-mono">${escXml(r.m2)}</td>
+                                <td class="cmp-mono cmp-cost">${r.cost > 0 ? formatMoney(r.cost) : '—'}</td>
+                                <td class="cmp-pros">
+                                  <div>${escXml(r.pros)}</div>
+                                  ${r.bestFor ? `<div class="cmp-best-for">適用：${escXml(r.bestFor)}</div>` : ''}
+                                </td>
+                                <td class="cmp-cons">${escXml(r.cons)}</td>
+                                <td>
+                                  <div class="cmp-actions">${actionBtns}</div>
+                                </td>
+                              </tr>
+                            `;
+                          })
+                          .join('')
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="cmp-footer">
+            <span class="cmp-footer-note">共 <strong>${rows.length}</strong> 項產品 · 點擊表頭可依規格/功耗/單價排序 · 標註 <span class="cmp-top-badge">TOP</span> 為該類別主指標最高規格</span>
+            <button class="btn" id="closeCompareFooterBtn">關閉比較表</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    this._bindEvents();
+  }
+
+  _bindEvents() {
+    this.root.querySelector('#closeCompareBtn')?.addEventListener('click', () => this.close());
+    this.root.querySelector('#closeCompareFooterBtn')?.addEventListener('click', () => this.close());
+    this.root.querySelector('#compareBackdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'compareBackdrop') this.close();
+    });
+
+    this.root.querySelectorAll('[data-cmp-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.activeTab = btn.dataset.cmpTab;
+        this.sortKey = null;
+        this.sortDir = 'desc';
+        this.render();
+      });
+    });
+
+    this.root.querySelectorAll('[data-sort]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.sort;
+        if (this.sortKey === k) {
+          this.sortDir = this.sortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          this.sortKey = k;
+          this.sortDir = k === 'name' ? 'asc' : 'desc';
+        }
+        this.render();
+      });
+    });
+
+    const searchInput = this.root.querySelector('#compareSearchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const pos = e.target.selectionStart;
+        this.search = e.target.value;
+        this.render();
+        const next = this.root.querySelector('#compareSearchInput');
+        if (next) {
+          next.focus();
+          next.setSelectionRange(pos, pos);
+        }
+      });
+    }
+    this.root.querySelector('#clearCompareSearch')?.addEventListener('click', () => {
+      this.search = '';
+      this.render();
+    });
+
+    this.root.querySelectorAll('[data-cmp-add]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const assetId = btn.dataset.cmpAdd;
+        const st = this.store.getState();
+        const rackId = st.selectedRackId || st.racks[0]?.id;
+        if (!rackId) return;
+        const added = this.store.quickFillAsset(rackId, assetId, 1);
+        if (added === 0) {
+          this.callbacks.toast?.('目前選取機櫃剩餘連續 OU 空間不足', 'warn');
+        } else {
+          this.callbacks.toast?.('已加入 1 台至目前選取機櫃');
+        }
+      });
+    });
+
+    this.root.querySelectorAll('[data-cmp-3d]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const assetId = btn.dataset.cmp3d;
+        this.close();
+        if (assetId) this.store.setUI({ view3d: { type: 'component', assetId } });
+      });
+    });
+
+    this.root.querySelectorAll('[data-cmp-use-nic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const st = this.store.getState();
+        const nic = (st.nics || []).find((n) => n.id === btn.dataset.cmpUseNic);
+        if (!nic) return;
+        this.close();
+        this.callbacks.onOpenStudio?.('server', {
+          name: `Custom AI Tray (${nic.shortName})`,
+          shortName: `Custom ${nic.shortName.slice(0, 9)}`,
+          vendor: nic.vendor,
+          category: 'compute_gpu',
+          formFactor: '21in_ORv3',
+          uHeight: 2,
+          weightKg: 46,
+          cpuId: st.cpus[0]?.id,
+          cpuCount: 2,
+          acceleratorId: st.accelerators[0]?.id,
+          acceleratorCount: 4,
+          nicId: nic.id,
+          nicCount: 4,
+          overheadPowerW: 350,
+          liquidSharePct: 88,
+          unitCostUsd: 165000,
+        });
+      });
+    });
+
+    this.root.querySelectorAll('[data-cmp-use-cpu]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const st = this.store.getState();
+        const cpu = (st.cpus || []).find((c) => c.id === btn.dataset.cmpUseCpu);
+        if (!cpu) return;
+        this.close();
+        this.callbacks.onOpenStudio?.('cpu', {
+          ...cpu,
+          id: cpu.isCustom ? cpu.id : '',
+          name: cpu.isCustom ? cpu.name : `${cpu.name} (Custom)`,
+          isCustom: true,
+        });
+      });
+    });
+  }
+}
+
 // ===== src/ui/exporter.js =====
 // ============================================================================
 // AI Rack Planner — Export Suite (Standalone HTML Report, BOM CSV, SVG, JSON)
@@ -12392,6 +13983,7 @@ function exportStandaloneHtmlReport(state, canvasContainerEl) {
 
 
 
+
 function showToast(msg, type = 'info') {
   const stack = document.getElementById('toastStack');
   if (!stack) return;
@@ -12416,6 +14008,10 @@ function initApp() {
 
   const studioModal = new StudioModalController(modalRootEl, store, showToast);
   const wizardModal = new WizardModalController(modalRootEl, store, showToast);
+  const compareModal = new CompareModalController(modalRootEl, store, {
+    toast: showToast,
+    onOpenStudio: (tab, item) => studioModal.open(tab, item),
+  });
 
   const rackCanvas = new RackCanvasController(canvasEl, store, {
     toast: showToast,
@@ -12442,6 +14038,7 @@ function initApp() {
       rackCanvas.setCatalogDrag(assetId, uHeight);
     },
     onOpenStudio: (tab, item) => studioModal.open(tab, item),
+    onOpenCompare: (category) => compareModal.open(category),
   });
 
   const inspectorPanel = new InspectorPanelController(inspectorEl, store, {
@@ -12674,6 +14271,7 @@ function initApp() {
 
   document.addEventListener('click', () => {
     document.getElementById('exportDropdown')?.classList.remove('open');
+    catalogPanel.closeAddMenu();
   });
 
   document.addEventListener('keydown', (e) => {
@@ -12690,6 +14288,10 @@ function initApp() {
       return;
     }
     if (e.key === 'Escape') {
+      if (compareModal.isOpen) {
+        compareModal.close();
+        return;
+      }
       if (store.getState().view3d) {
         viewer3d.destroy();
         store.setUI({ centerMode: 'rack2d', view3d: null });
