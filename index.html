@@ -423,6 +423,30 @@ html, body {
   padding: 4px 7px;
   font-size: 11px;
 }
+.v3d-explode-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.v3d-explode-slider input[type="range"] {
+  width: 72px;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+.v3d-explode-slider strong {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  min-width: 28px;
+  text-align: right;
+  color: var(--text-primary);
+}
 .viewer3d-hud-bottom {
   position: absolute;
   bottom: 10px;
@@ -3286,7 +3310,7 @@ const INITIAL_ASSETS = [
     scaleOutFabric: 'eth',
     scaleUpLinks: 8,
     scaleUpFabric: 'sue_pcie6',
-    scaleUpProtocol: 'Tomahawk Ultra SUE / PCIe6',
+    scaleUpProtocol: 'PCIe Gen6 / SUE / UALink (自適應)',
     unitCostUsd: 132000,
     description: '2OU ORv3 開放自研 ASIC 節點，搭載 4× Broadcom Thor Ultra 800G UEC AI NIC。',
     isCustom: false,
@@ -6069,7 +6093,7 @@ function getUnitNetworkDetails(rack, pl, state, podMetrics) {
       });
     }
 
-    // 2. Scale-Up Interconnect Ports
+    // 2. Scale-Up Interconnect Ports (protocol dynamically reflects actual paired switch fabric!)
     const suLinks = spec.scaleUpLinks || 0;
     if (suLinks > 0 && spec.category === 'compute_gpu') {
       const trayFab = spec.scaleUpFabric || '';
@@ -6077,17 +6101,44 @@ function getUnitNetworkDetails(rack, pl, state, podMetrics) {
       const anySw = rackScaleUpSw.length > 0;
       let connected = 0;
       let targetStr = '未配置同櫃 Scale-Up SW';
-      let mediaStr = spec.scaleUpProtocol || 'Scale-Up';
+      let activeProto = spec.scaleUpProtocol || 'Scale-Up Fabric';
+      let mediaStr = activeProto;
       let status = 'warn';
 
       if (compat.length > 0) {
         connected = suLinks;
+        const swFab = compat[0].spec.switchSpec?.fabricType || '';
         const minD = Math.min(...compat.map((s) => Math.abs(centerU - s.centerU)));
         targetStr = `${compat.length}× ${compat[0].spec.shortName} (距 ${minD.toFixed(0)} OU)`;
-        if (trayFab === 'nvlink5' || trayFab === 'nvlink6') {
-          mediaStr = '盲插 NVLink 銅纜背板 (Copper Cartridge)';
-        } else if (trayFab === 'ici_ocs') {
+
+        // Dynamically resolve exact active Scale-Up protocol from the paired switch
+        if (swFab === 'pcie6') {
+          activeProto = 'PCIe Gen6 ×16 (64 GT/s · 512G)';
+          mediaStr = minD <= 8
+            ? `${suLinks}× PCIe Gen6 被動銅纜 (MCIO / OSFP-XD ≤1.2m)`
+            : `${suLinks}× PCIe Gen6 主動 Retimer 銅纜 (1.5–3m)`;
+        } else if (swFab === 'sue_eth') {
+          activeProto = 'Broadcom SUE (800G Scale-Up Ethernet)';
+          mediaStr = minD <= 8
+            ? `${suLinks}× 800G Passive DAC 銅纜 (≤1.2m)`
+            : `${suLinks}× 800G Active Electrical Cable (AEC 1.5–3m)`;
+        } else if (swFab === 'ualink') {
+          activeProto = 'UALink 1.0 (800G Load/Store Memory Fabric)';
+          mediaStr = minD <= 8
+            ? `${suLinks}× UALink 被動銅纜 (≤1.2m)`
+            : `${suLinks}× UALink 主動銅纜 (AEC 1.5–3m)`;
+        } else if (swFab === 'nvlink6' || trayFab === 'nvlink6') {
+          activeProto = 'NVLink 6 (260TB/s)';
+          mediaStr = '盲插 NVLink 6 銅纜背板 (Copper Cartridge)';
+        } else if (swFab === 'nvlink5' || trayFab === 'nvlink5') {
+          activeProto = 'NVLink 5 (130TB/s)';
+          mediaStr = '盲插 NVLink 5 銅纜背板 (Copper Cartridge)';
+        } else if (swFab === 'ici_ocs' || trayFab === 'ici_ocs') {
+          activeProto = 'Google ICI 800G 光互連 (3D Torus)';
           mediaStr = `${suLinks}× 800G 光模塊 + ${suLinks}× SMF 光纖 → OCS`;
+        } else if (swFab === 'ub_optical' || trayFab === 'ub_optical') {
+          activeProto = 'Huawei Unified Bus (UB) 全光互連';
+          mediaStr = `${suLinks * 2}× 800G 光模塊 + ${suLinks}× MPO 光纖 → UB Switch`;
         } else if (minD <= 8) {
           mediaStr = `${suLinks}× Passive DAC 銅纜 (≤1.2m)`;
         } else {
@@ -6101,7 +6152,7 @@ function getUnitNetworkDetails(rack, pl, state, podMetrics) {
 
       ports.push({
         type: 'Scale-Up',
-        specText: `${suLinks}× ${spec.scaleUpProtocol || 'Scale-Up Fabric'}`,
+        specText: `${suLinks}× ${activeProto}`,
         connText: `${connected} / ${suLinks} 連線`,
         targetText: targetStr,
         mediaText: mediaStr,
@@ -8988,13 +9039,16 @@ class NetworkViewController {
           const cbRack = rg.metrics.cabling || {};
           const totalLinks = gpuCards.reduce((s, c) => s + (c.scaleUpLinks || 0), 0);
           const fab = gpuCards[0].spec.scaleUpFabric || '';
+          const swFab = suCards[0]?.spec?.switchSpec?.fabricType || '';
           let trunkLabel = `${totalLinks}× Scale-Up`;
           if (hasMismatch) trunkLabel = 'Scale-Up 協議不相容!';
-          else if (fab === 'nvlink6') trunkLabel = `${totalLinks}× NVLink 6 · 盲插銅纜背板`;
-          else if (fab === 'nvlink5') trunkLabel = `${totalLinks}× NVLink 5 · 盲插銅纜背板`;
-          else if (fab === 'ici_ocs') trunkLabel = `${totalLinks}×800G (${totalLinks}光模塊+${totalLinks}MPO → OCS)`;
-          else if (fab === 'ub_optical') trunkLabel = `${totalLinks}×UB全光 (${totalLinks * 2}光模塊+${totalLinks}MPO)`;
-          else if (cbRack.scaleUpDac > 0 || cbRack.scaleUpAec > 0) {
+          else if (fab === 'nvlink6' || swFab === 'nvlink6') trunkLabel = `${totalLinks}× NVLink 6 · 盲插銅纜背板`;
+          else if (fab === 'nvlink5' || swFab === 'nvlink5') trunkLabel = `${totalLinks}× NVLink 5 · 盲插銅纜背板`;
+          else if (fab === 'ici_ocs' || swFab === 'ici_ocs') trunkLabel = `${totalLinks}×800G (${totalLinks}光模塊+${totalLinks}MPO → OCS)`;
+          else if (fab === 'ub_optical' || swFab === 'ub_optical') trunkLabel = `${totalLinks}×UB全光 (${totalLinks * 2}光模塊+${totalLinks}MPO)`;
+          else if (swFab === 'pcie6') {
+            trunkLabel = `${totalLinks}× PCIe Gen6 (${cbRack.scaleUpDac} 銅纜 + ${cbRack.scaleUpAec} Retimer)`;
+          } else if (cbRack.scaleUpDac > 0 || cbRack.scaleUpAec > 0) {
             trunkLabel = `${totalLinks}× 銅纜 (${cbRack.scaleUpDac} DAC + ${cbRack.scaleUpAec} AEC)`;
           }
 
@@ -9569,13 +9623,27 @@ function mat4LookAt(eye, target, up) {
   return m;
 }
 
-function mat4TRS(tx, ty, tz, sx, sy, sz, rotY = 0) {
-  const c = Math.cos(rotY), s = Math.sin(rotY);
+function mat4TRS(tx, ty, tz, sx, sy, sz, rx = 0, ry = 0, rz = 0) {
+  const cx = Math.cos(rx), sxr = Math.sin(rx);
+  const cy = Math.cos(ry), syr = Math.sin(ry);
+  const cz = Math.cos(rz), szr = Math.sin(rz);
   const m = new Float32Array(16);
-  m[0] = sx * c;   m[1] = 0;  m[2] = -sx * s;  m[3] = 0;
-  m[4] = 0;        m[5] = sy; m[6] = 0;        m[7] = 0;
-  m[8] = sz * s;   m[9] = 0;  m[10] = sz * c;  m[11] = 0;
-  m[12] = tx;      m[13] = ty; m[14] = tz;     m[15] = 1;
+  m[0] = (cy * cz) * sx;
+  m[1] = (cy * szr) * sx;
+  m[2] = (-syr) * sx;
+  m[3] = 0;
+  m[4] = (sxr * syr * cz - cx * szr) * sy;
+  m[5] = (sxr * syr * szr + cx * cz) * sy;
+  m[6] = (sxr * cy) * sy;
+  m[7] = 0;
+  m[8] = (cx * syr * cz + sxr * szr) * sz;
+  m[9] = (cx * syr * szr - sxr * cz) * sz;
+  m[10] = (cx * cy) * sz;
+  m[11] = 0;
+  m[12] = tx;
+  m[13] = ty;
+  m[14] = tz;
+  m[15] = 1;
   return m;
 }
 
@@ -9615,6 +9683,10 @@ const FRAG_SRC = `
   uniform float uSpecPower;
   uniform float uSpecStrength;
   uniform float uEmissive;
+  uniform float uMetal;
+  uniform float uRough;
+  uniform float uStudioMode;
+  uniform float uStudioLight;
   uniform vec3 uCamPos;
   uniform vec3 uSkyColor;
   uniform vec3 uGroundColor;
@@ -9627,24 +9699,58 @@ const FRAG_SRC = `
 
     vec4 texSample = texture2D(uTex, vUv);
     vec3 baseCol = mix(uColor, texSample.rgb, uUseTex);
+    float outAlpha = uAlpha * mix(1.0, texSample.a, uUseTex);
+    if (outAlpha < 0.02) discard;
 
-    // Hemisphere ambient
+    if (uStudioMode > 0.5) {
+      // Studio PBR-inspired shading: dual overhead softbox reflection + metallic tint + subtle vertical AO
+      vec3 R = reflect(-V, N);
+      float strip1 = smoothstep(0.60, 0.92, dot(R, normalize(vec3(0.35, 0.88, 0.34))));
+      float strip2 = smoothstep(0.66, 0.95, dot(R, normalize(vec3(-0.65, 0.64, -0.36))));
+      float horizon = pow(1.0 - abs(R.y), 3.0) * 0.24;
+      vec3 envLight = mix(vec3(0.18, 0.22, 0.30), vec3(0.92, 0.94, 0.98), uStudioLight);
+      vec3 envRefl = envLight * (0.35 + horizon)
+        + vec3(1.0, 0.99, 0.97) * strip1 * 0.95
+        + vec3(0.84, 0.91, 1.0) * strip2 * 0.55;
+
+      vec3 L1 = normalize(vec3(0.55, 0.88, 0.65));
+      vec3 L2 = normalize(vec3(-0.72, 0.50, -0.48));
+      float d1 = max(dot(N, L1), 0.0);
+      float d2 = max(dot(N, L2), 0.0);
+
+      float specPow = mix(128.0, 14.0, clamp(uRough, 0.0, 1.0));
+      float s1 = pow(max(dot(N, normalize(L1 + V)), 0.0), specPow);
+      float s2 = pow(max(dot(N, normalize(L2 + V)), 0.0), specPow * 0.6);
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.8);
+
+      float ao = clamp(0.78 + (vWorldPos.y + 0.35) * 0.30, 0.70, 1.04);
+      vec3 diffuseCol = baseCol * (1.0 - uMetal * 0.62);
+      vec3 specTint = mix(vec3(1.0), baseCol, uMetal * 0.76);
+      vec3 amb = mix(vec3(0.24, 0.28, 0.36), vec3(0.56, 0.59, 0.64), uStudioLight) * (0.50 + 0.30 * (N.y * 0.5 + 0.5));
+
+      vec3 col = (diffuseCol * (amb + d1 * 0.72 * vec3(1.0, 0.99, 0.97) + d2 * 0.34 * vec3(0.88, 0.93, 1.0))
+        + specTint * (s1 * (0.62 + uMetal * 0.55) + s2 * 0.26)
+        + specTint * envRefl * (uMetal * (1.0 - uRough * 0.72) * 0.60 + fresnel * 0.25)) * ao
+        + baseCol * uEmissive;
+
+      gl_FragColor = vec4(col, outAlpha);
+      return;
+    }
+
+    // Standard Rack / Pod Metallic Blinn-Phong + Rim Fresnel
     float hemi = N.y * 0.5 + 0.5;
     vec3 ambient = mix(uGroundColor, uSkyColor, hemi) * baseCol * 0.62;
 
-    // Key directional studio light (front-top-right)
     vec3 L1 = normalize(vec3(0.62, 0.85, 0.72));
     float diff1 = max(dot(N, L1), 0.0);
     vec3 H1 = normalize(L1 + V);
     float spec1 = pow(max(dot(N, H1), 0.0), uSpecPower) * uSpecStrength;
 
-    // Cool fill light (rear-left)
     vec3 L2 = normalize(vec3(-0.75, 0.45, -0.55));
     float diff2 = max(dot(N, L2), 0.0);
     vec3 H2 = normalize(L2 + V);
     float spec2 = pow(max(dot(N, H2), 0.0), uSpecPower * 0.8) * (uSpecStrength * 0.45);
 
-    // Subtle rim fresnel highlight for crisp industrial metal edges
     float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2) * 0.22 * uSpecStrength;
 
     vec3 col = ambient
@@ -9654,7 +9760,7 @@ const FRAG_SRC = `
       + vec3(0.7, 0.88, 1.0) * fresnel
       + baseCol * uEmissive;
 
-    gl_FragColor = vec4(col, uAlpha);
+    gl_FragColor = vec4(col, outAlpha);
   }
 `;
 
@@ -10006,6 +10112,136 @@ function createFloorGridTexture(gl, isLight) {
   return uploadCanvasTexture(gl, canvas);
 }
 
+// ---- Studio-Grade Procedural Textures for Exploded Computing Tray CAD ----
+function createStudioShadowTexture(gl) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createRadialGradient(128, 128, 28, 128, 128, 124);
+  g.addColorStop(0, 'rgba(15, 23, 42, 0.36)');
+  g.addColorStop(0.55, 'rgba(15, 23, 42, 0.16)');
+  g.addColorStop(1, 'rgba(15, 23, 42, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  return uploadCanvasTexture(gl, canvas);
+}
+
+function createStudioPcbTexture(gl) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#14171d';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Fine high-speed differential copper trace lanes
+  ctx.strokeStyle = 'rgba(180, 155, 95, 0.14)';
+  ctx.lineWidth = 1.2;
+  for (let i = 16; i < 500; i += 10) {
+    ctx.beginPath();
+    ctx.moveTo(i, 12);
+    ctx.lineTo(i, 500);
+    ctx.stroke();
+  }
+  // Micro-SMD capacitor & resistor clusters
+  for (let r = 0; r < 28; r++) {
+    for (let k = 0; k < 28; k++) {
+      if ((r + k) % 3 === 0) {
+        ctx.fillStyle = (r * k) % 5 === 0 ? '#9ca3af' : '#333b48';
+        ctx.fillRect(18 + k * 17, 18 + r * 17, 6, 3.5);
+      }
+    }
+  }
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(10, 10, 492, 492);
+  return uploadCanvasTexture(gl, canvas);
+}
+
+function createBrushedCopperTexture(gl) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 256, 256);
+  g.addColorStop(0, '#d88d63');
+  g.addColorStop(0.45, '#b8683f');
+  g.addColorStop(1, '#8c4726');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 256; i += 3) {
+    ctx.fillStyle = i % 6 === 0 ? 'rgba(255,235,215,0.09)' : 'rgba(40,15,5,0.07)';
+    ctx.fillRect(0, i, 256, 1.5);
+  }
+  ctx.strokeStyle = 'rgba(45, 20, 8, 0.45)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(8, 8, 240, 240);
+  for (const [sx, sy] of [[24, 24], [232, 24], [24, 232], [232, 232], [128, 24], [128, 232]]) {
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath(); ctx.arc(sx, sy, 3.4, 0, Math.PI * 2); ctx.fill();
+  }
+  return uploadCanvasTexture(gl, canvas);
+}
+
+function createGpuDiePackageTexture(gl, vendor, title, subtitle) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#182420';
+  ctx.fillRect(0, 0, 256, 256);
+
+  // Machined metallic stiffener bezel
+  ctx.strokeStyle = '#a8a29e';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(12, 12, 232, 232);
+
+  // Golden MLCC decoupling caps around interposer perimeter
+  ctx.fillStyle = '#d4af37';
+  for (let i = 36; i < 220; i += 12) {
+    ctx.fillRect(i, 28, 6, 4);
+    ctx.fillRect(i, 224, 6, 4);
+  }
+
+  // Dual reticle mirror silicon compute dies
+  const dg = ctx.createLinearGradient(58, 66, 198, 190);
+  dg.addColorStop(0, '#334155');
+  dg.addColorStop(0.5, '#0f172a');
+  dg.addColorStop(1, '#475569');
+  ctx.fillStyle = dg;
+  ctx.fillRect(72, 62, 112, 58);
+  ctx.fillRect(72, 134, 112, 58);
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(72, 62, 112, 58);
+  ctx.strokeRect(72, 134, 112, 58);
+
+  // 8x HBM3e / HBM4 memory stacks flanking left & right
+  ctx.fillStyle = '#1e293b';
+  for (let r = 0; r < 4; r++) {
+    ctx.fillRect(42, 62 + r * 33, 22, 26);
+    ctx.fillRect(192, 62 + r * 33, 22, 26);
+    ctx.strokeStyle = '#64748b';
+    ctx.strokeRect(42, 62 + r * 33, 22, 26);
+    ctx.strokeRect(192, 62 + r * 33, 22, 26);
+  }
+
+  // Crisp vendor logo & laser-etched die marking
+  drawVendorLogoCanvas(ctx, vendor, 108, 70, 40);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 13px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(title.slice(0, 14), 128, 158);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 11px monospace';
+  ctx.fillText(subtitle.slice(0, 18), 128, 178);
+
+  return uploadCanvasTexture(gl, canvas);
+}
+
 function uploadCanvasTexture(gl, canvas) {
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -10046,8 +10282,10 @@ class Viewer3DController {
     this.tTarget = [0, 0, 0];
 
     this.autoRotate = false;
-    this.exploded = false; // Slide-out trays in rack mode / Lid cutaway in component mode
+    this.exploded = false; // Slide-out trays in rack mode / Multi-layer CAD explode in component mode
     this.explodeAmount = 0;
+    this.explodeTarget = 0;
+    this.isComponentMode = false;
     this.rackScope = 'single'; // 'single' | 'pod'
     this.lastSceneKey = '';
   }
@@ -10068,6 +10306,26 @@ class Viewer3DController {
     this.textures = [];
   }
 
+  _classifyComputeArchetype(spec) {
+    if (!spec) return 'other';
+    if (spec.category === 'compute_cpu' || (spec.accCount || 0) === 0) return 'air_cpu_storage';
+    if (spec.formFactor === '19in' || (spec.uHeight || 1) >= 6) return 'enterprise_8u';
+    if ((spec.uHeight || 1) >= 4) return 'ubb_4ou';
+    if ((spec.uHeight || 1) === 1) return 'blade_1ou';
+    return 'asic_2ou';
+  }
+
+  _archetypeFraming(arch) {
+    switch (arch) {
+      case 'blade_1ou':       return { dist: 2.05, baseY: -0.055, targetY: 0.0,  expLiftY: 0.28, pitch: 0.34 };
+      case 'asic_2ou':        return { dist: 2.15, baseY: -0.105, targetY: 0.0,  expLiftY: 0.32, pitch: 0.35 };
+      case 'air_cpu_storage': return { dist: 2.15, baseY: -0.105, targetY: 0.0,  expLiftY: 0.24, pitch: 0.35 };
+      case 'ubb_4ou':         return { dist: 2.45, baseY: -0.195, targetY: 0.02, expLiftY: 0.42, pitch: 0.34 };
+      case 'enterprise_8u':   return { dist: 2.95, baseY: -0.320, targetY: 0.04, expLiftY: 0.50, pitch: 0.30 };
+      default:                return { dist: 1.75, baseY: -0.180, targetY: 0.03, expLiftY: 0.14, pitch: 0.44 };
+    }
+  }
+
   mount(state) {
     const view3d = state.view3d;
     if (!view3d) return;
@@ -10080,7 +10338,7 @@ class Viewer3DController {
 
     const title = isRackMode
       ? (isPod ? `3D 全叢集 Pod 視圖 (${state.racks.length} 座 21" ORv3 機櫃)` : `3D 機櫃實體檢視 · ${rack?.name || ''}`)
-      : `3D 硬體內部結構檢視 · ${spec?.name || ''}`;
+      : `3D 硬體實體結構檢視 · ${spec?.name || ''}`;
 
     const sceneKey = JSON.stringify({
       type: view3d.type,
@@ -10097,22 +10355,43 @@ class Viewer3DController {
       this.lastSceneKey = sceneKey;
 
       // Reset ideal camera framing for mode
+      this.isComponentMode = !isRackMode;
+      const isComputeTray = !isRackMode && spec && (spec.category === 'compute_gpu' || spec.category === 'compute_cpu');
+      const arch = isComputeTray ? this._classifyComputeArchetype(spec) : 'other';
+      this.activeArchetype = arch;
+      const frame = this._archetypeFraming(arch);
+      this.activeFrame = frame;
+
       if (isRackMode) {
         this.tYaw = 0.55;
         this.tPitch = 0.22;
         this.tDist = isPod ? Math.min(22, Math.max(3.6, state.racks.length * 1.15)) : 3.25;
         this.tTarget = [0, 0.02, 0];
+        this.explodeTarget = this.exploded ? 1.0 : 0.0;
+      } else if (isComputeTray) {
+        // Start at 0% (authentic assembled physical form factor so 1OU vs 2OU vs 4OU vs 8U height is immediately accurate!)
+        this.tYaw = -0.58;
+        this.tPitch = frame.pitch;
+        this.tDist = frame.dist;
+        this.tTarget = [0, frame.targetY, 0];
+        this.exploded = false;
+        this.explodeTarget = 0.0;
+        this.explodeAmount = 0.0;
       } else {
         this.tYaw = 0.62;
-        this.tPitch = 0.48;
-        this.tDist = 1.65;
+        this.tPitch = 0.46;
+        this.tDist = 1.75;
         this.tTarget = [0, 0.03, 0];
-        this.exploded = true; // Start component view with Cutaway Lid open so internals shine!
+        this.exploded = true;
+        this.explodeTarget = 1.0;
+        this.explodeAmount = 1.0;
       }
       this.yaw = this.tYaw;
       this.pitch = this.tPitch;
       this.dist = this.tDist;
       this.target = [...this.tTarget];
+
+      const expPct = Math.round(this.explodeTarget * 100);
 
       this.containerEl.innerHTML = `
         <div class="viewer3d-stage">
@@ -10137,8 +10416,17 @@ class Viewer3DController {
               <button class="tb-btn" data-cam="front">正面</button>
               <button class="tb-btn" data-cam="rear" title="背面 (ORv3 48V Busbar 與液冷歧管)">背面</button>
               <button class="tb-btn" data-cam="top">俯視</button>
+              ${
+                isComputeTray
+                  ? `<label class="v3d-explode-slider" title="拖曳調整多層爆炸拆解幅度 (0% 組裝 → 100% 全拆解)">
+                      <span>爆炸</span>
+                      <input type="range" id="v3dExplodeRange" min="0" max="100" value="${expPct}" />
+                      <strong id="v3dExplodeReadout">${expPct}%</strong>
+                    </label>`
+                  : ''
+              }
               <button class="tb-btn ${this.exploded ? 'active-topo' : ''}" id="toggleExplodeBtn">
-                ${isRackMode ? '抽屜拉出' : '開蓋透視'}
+                ${isRackMode ? '抽屜拉出' : isComputeTray ? (this.exploded ? '組裝還原' : '爆炸拆解') : '開蓋透視'}
               </button>
               <button class="tb-btn ${this.autoRotate ? 'active-hot' : ''}" id="toggleAutoRotBtn">旋轉</button>
               <button class="icon-btn" id="v3dZoomIn" title="Zoom In">${icon('zoomIn', 13)}</button>
@@ -10235,6 +10523,10 @@ class Viewer3DController {
       uSpecPower: gl.getUniformLocation(prog, 'uSpecPower'),
       uSpecStrength: gl.getUniformLocation(prog, 'uSpecStrength'),
       uEmissive: gl.getUniformLocation(prog, 'uEmissive'),
+      uMetal: gl.getUniformLocation(prog, 'uMetal'),
+      uRough: gl.getUniformLocation(prog, 'uRough'),
+      uStudioMode: gl.getUniformLocation(prog, 'uStudioMode'),
+      uStudioLight: gl.getUniformLocation(prog, 'uStudioLight'),
       uCamPos: gl.getUniformLocation(prog, 'uCamPos'),
       uSkyColor: gl.getUniformLocation(prog, 'uSkyColor'),
       uGroundColor: gl.getUniformLocation(prog, 'uGroundColor'),
@@ -10284,9 +10576,12 @@ class Viewer3DController {
         this._addItem('box', [0, 1.265, -0.15], [spanW - 0.08, 0.02, 0.06], [0.98, 0.56, 0.20], { specPower: 40, specStrength: 0.5, emissive: 0.12 });
       }
     } else if (spec) {
-      // Component Hero 3D Cutaway View!
-      this._addItem('topQuad', [0, -0.22, 0], [3.6, 1, 3.6], [1, 1, 1], {
-        tex: floorTex, specPower: 22, specStrength: 0.18,
+      // Component Hero Studio 3D View with soft radial ground contact shadow matched to real chassis height!
+      const shadowTex = createStudioShadowTexture(gl);
+      this.textures.push(shadowTex);
+      const frame = this.activeFrame || { baseY: -0.18 };
+      this._addItem('topQuad', [0, frame.baseY - 0.014, 0], [2.25, 1, 2.30], [1, 1, 1], {
+        tex: shadowTex, metal: 0.0, rough: 1.0, alpha: 0.80,
       });
       this._buildComponent3D(spec, state, isLight);
     }
@@ -10302,14 +10597,17 @@ class Viewer3DController {
       pos,
       scale,
       color,
-      rotY: opts.rotY || 0,
+      rot: opts.rot || [0, opts.rotY || 0, 0],
       alpha: opts.alpha ?? 1.0,
       specPower: opts.specPower ?? 32,
       specStrength: opts.specStrength ?? 0.45,
       emissive: opts.emissive ?? 0.0,
+      metal: opts.metal ?? 0.52,
+      rough: opts.rough ?? 0.36,
       tex: opts.tex || null,
       slideFactor: opts.slideFactor || 0, // Moves +Z when exploded (Rack tray slide-out)
-      lidFactor: opts.lidFactor || 0,     // Lifts +Y & fades alpha when exploded (Component cutaway)
+      lidFactor: opts.lidFactor || 0,     // Lifts +Y & fades alpha when exploded
+      explodeVec: opts.explodeVec || null, // [dx, dy, dz] studio multi-layer explosion displacement
     });
   }
 
@@ -10444,246 +10742,598 @@ class Viewer3DController {
   }
 
   _buildComponent3D(spec, state, isLight) {
-    // Hero scale single unit: Width ~1.05, Depth ~1.35 (compute) or ~0.95 (switch), Height proportional to OU
+    const vt = VENDOR_THEMES[spec.vendor] || VENDOR_THEMES.Custom;
+    const accentRgb = hexToRgb01(vt.accent);
+
+    // ================= 5 PHYSICALLY AUTHENTIC COMPUTE TRAY ARCHETYPES =================
+    if (spec.category === 'compute_gpu' || spec.category === 'compute_cpu') {
+      const arch = this._classifyComputeArchetype(spec);
+      const frame = this._archetypeFraming(arch);
+      const baseY = frame.baseY;
+
+      const alu = [0.78, 0.80, 0.84];
+      const darkAlu = [0.22, 0.25, 0.30];
+      const gunmetal = [0.15, 0.17, 0.21];
+      const copper = [0.79, 0.47, 0.28];
+      const gold = [0.76, 0.67, 0.50];
+      const nickel = [0.74, 0.78, 0.83];
+
+      const studioPcbTex = createStudioPcbTexture(this.gl);
+      const copperTex = createBrushedCopperTexture(this.gl);
+      const fpTex = createFaceplateTexture(this.gl, spec, spec.shortName || spec.name, isLight);
+      this.textures.push(studioPcbTex, copperTex, fpTex);
+
+      const addFan = (fx, fy, fz, size, depth, expVec = null) => {
+        const opt = expVec ? { explodeVec: expVec } : {};
+        this._addItem('box', [fx, fy, fz], [size, size, depth], [0.10, 0.12, 0.15], { ...opt, metal: 0.30, rough: 0.58 });
+        this._addItem('cyl', [fx, fy, fz], [size * 0.34, depth + 0.004, size * 0.34], [0.24, 0.27, 0.32], { ...opt, rot: [Math.PI / 2, 0, 0], metal: 0.52, rough: 0.38 });
+        for (let b = 0; b < 6; b++) {
+          const ang = (b / 6) * Math.PI * 2;
+          this._addItem(
+            'box',
+            [fx + Math.cos(ang) * size * 0.29, fy + Math.sin(ang) * size * 0.29, fz],
+            [size * 0.38, size * 0.11, depth * 0.45],
+            [0.16, 0.18, 0.22],
+            { ...opt, rot: [0.35, 0, ang], metal: 0.38, rough: 0.48 }
+          );
+        }
+      };
+
+      const addOrv3RearBlindMate = (W, H, D, hasLiquid, hasScaleUpBackplane) => {
+        const midY = baseY + H / 2;
+        // 48V ORv3 Solid Copper Blind-Mate Busbar Clip (Right Rear)
+        this._addItem('box', [W * 0.20, midY, -D / 2 - 0.028], [0.14, Math.min(H * 0.56, 0.056), 0.056], copper, { metal: 0.90, rough: 0.20 });
+        // Rear Blind-Mate NVLink / SUE / UALink Cartridge High-Speed Backplane Connector (Center Rear)
+        if (hasScaleUpBackplane) {
+          this._addItem('box', [-0.02, midY, -D / 2 - 0.022], [0.32, Math.min(H * 0.58, 0.052), 0.044], [0.14, 0.16, 0.20], { metal: 0.48, rough: 0.42 });
+          this._addItem('box', [-0.02, midY, -D / 2 - 0.044], [0.28, Math.min(H * 0.22, 0.018), 0.012], [0.88, 0.72, 0.26], { metal: 0.92, rough: 0.18 });
+        }
+        // Dual Stainless Steel Blind-Mate UQD Liquid Couplings (Left Rear: Blue Supply / Red Return)
+        if (hasLiquid) {
+          const rUqd = Math.min(0.028, H * 0.26);
+          this._addItem('cyl', [-W * 0.36, midY, -D / 2 - 0.032], [rUqd, 0.068, rUqd], [0.78, 0.83, 0.88], { rot: [Math.PI / 2, 0, 0], metal: 0.92, rough: 0.18 });
+          this._addItem('cyl', [-W * 0.36, midY, -D / 2 - 0.058], [rUqd * 1.12, 0.014, rUqd * 1.12], [0.06, 0.56, 0.92], { rot: [Math.PI / 2, 0, 0], metal: 0.45, rough: 0.35 });
+          this._addItem('cyl', [-W * 0.27, midY, -D / 2 - 0.032], [rUqd, 0.068, rUqd], [0.78, 0.83, 0.88], { rot: [Math.PI / 2, 0, 0], metal: 0.92, rough: 0.18 });
+          this._addItem('cyl', [-W * 0.27, midY, -D / 2 - 0.058], [rUqd * 1.12, 0.014, rUqd * 1.12], [0.88, 0.18, 0.30], { rot: [Math.PI / 2, 0, 0], metal: 0.45, rough: 0.35 });
+        }
+      };
+
+      const addFrontOsfpPorts = (W, H, D, count, yOff = 0, expVec = null) => {
+        const opt = expVec ? { explodeVec: expVec } : {};
+        const n = Math.min(8, Math.max(2, count));
+        // Align protruding 3D OSFP cages strictly over the right-half I/O port bay so left-side vendor logo & model text never overlap!
+        const bayLeft = 0.04;
+        const bayRight = W / 2 - 0.06;
+        const bayW = bayRight - bayLeft;
+        const pitch = bayW / n;
+        const cageW = Math.min(0.044, pitch * 0.72);
+        const cageH = Math.min(0.026, H * 0.34);
+        for (let i = 0; i < n; i++) {
+          const px = bayLeft + pitch * (i + 0.5);
+          this._addItem('box', [px, baseY + H / 2 + yOff, D / 2 + 0.016], [cageW, cageH, 0.036], [0.70, 0.74, 0.80], { ...opt, metal: 0.86, rough: 0.24 });
+          this._addItem('box', [px, baseY + H / 2 + yOff, D / 2 + 0.035], [cageW * 0.72, cageH * 0.34, 0.006], i === 0 && spec.dpuCount > 0 ? [0.06, 0.72, 0.82] : accentRgb, { ...opt, emissive: 0.45, metal: 0.2, rough: 0.4 });
+        }
+      };
+
+      const gpuTex = spec.acc
+        ? createGpuDiePackageTexture(
+            this.gl,
+            spec.acc.vendor,
+            spec.acc.name.replace(/NVIDIA |AMD Instinct |Google |AWS |Intel |Microsoft |Huawei /g, '').replace(/\s*\(.*$/, '').slice(0, 14),
+            `${spec.acc.hbmGB}GB HBM`
+          )
+        : null;
+      if (gpuTex) this.textures.push(gpuTex);
+
+      const cpuTex = spec.cpu
+        ? createChipTopTexture(
+            this.gl,
+            spec.cpu.vendor,
+            spec.cpu.name.replace(/AMD |Intel |NVIDIA |Huawei /g, '').replace(/\s*\(.*$/, '').slice(0, 14),
+            `${spec.cpu.cores}C`,
+            false
+          )
+        : null;
+      if (cpuTex) this.textures.push(cpuTex);
+
+      // =========================================================================
+      // ARCHETYPE 1: 1OU ORv3 RAZOR-THIN FULL-LIQUID BLADE (Vera Rubin / GB300 / GB200 / Helios 1OU)
+      // Real 48mm (H=0.096) height! NO internal AC PSUs, NO giant front fan wall, NO tall fin towers!
+      // =========================================================================
+      if (arch === 'blade_1ou') {
+        const W = 1.08, H = 0.096, D = 1.38;
+        const midY = baseY + H / 2;
+
+        // Layer 0: Razor-thin 1OU Brushed Aluminum Sled + Front OSFP/DPU Bezel + Rear Blind-Mate Backplane
+        this._addItem('box', [0, baseY + 0.004, 0], [W, 0.008, D], alu, { metal: 0.80, rough: 0.30 });
+        this._addItem('box', [-W / 2 + 0.008, midY, 0], [0.016, H, D], alu, { metal: 0.80, rough: 0.30 });
+        this._addItem('box', [W / 2 - 0.008, midY, 0], [0.016, H, D], alu, { metal: 0.80, rough: 0.30 });
+        this._addItem('box', [0, midY, -D / 2 + 0.008], [W, H, 0.016], darkAlu, { metal: 0.65, rough: 0.40 });
+        // Low-profile front anodized bezel with real Faceplate texture + protruding OSFP cages + toolless latches
+        this._addItem('box', [0, midY, D / 2 - 0.009], [W, H, 0.018], gunmetal, { metal: 0.50, rough: 0.42 });
+        this._addItem('quad', [0, midY, D / 2 + 0.002], [W - 0.04, H - 0.008, 1], [1, 1, 1], { tex: fpTex, metal: 0.25, rough: 0.45 });
+        addFrontOsfpPorts(W, H, D, (spec.nicCount || 4) + (spec.dpuCount || 1), 0);
+        for (const sx of [-1, 1]) {
+          this._addItem('box', [sx * (W / 2 + 0.009), midY, D / 2 + 0.022], [0.016, H * 0.86, 0.042], gunmetal, { metal: 0.55, rough: 0.40 });
+          this._addItem('box', [sx * (W / 2 + 0.010), baseY + 0.018, D / 2 + 0.028], [0.018, 0.020, 0.026], accentRgb, { metal: 0.22, rough: 0.35, emissive: 0.12 });
+        }
+        addOrv3RearBlindMate(W, H, D, true, true);
+
+        // Layer 1: Single Unified High-Density Compute Board ("Bianca / Cordelia / Oberon" 2× Superchip Layout)
+        const l1 = [0, 0.19, 0];
+        const pcbY = baseY + 0.014;
+        this._addItem('box', [0, pcbY, 0], [W - 0.04, 0.008, D - 0.05], [0.10, 0.13, 0.15], { metal: 0.25, rough: 0.60, explodeVec: l1 });
+        this._addItem('topQuad', [0, pcbY + 0.005, 0], [W - 0.05, 1, D - 0.06], [1, 1, 1], { tex: studioPcbTex, metal: 0.25, rough: 0.55, explodeVec: l1 });
+
+        // 2× Superchip Complexes (each: 1× Grace/Vera/EPYC CPU + 2× Rubin/Blackwell/MI455X GPUs)
+        for (const sx of [-1, 1]) {
+          // Host CPU (rear-center of each Superchip complex) + soldered LPDDR5X flanking packages
+          const cx = sx * 0.24, cz = -0.34;
+          if (cpuTex) {
+            this._addItem('box', [cx, pcbY + 0.013, cz], [0.19, 0.016, 0.18], nickel, { metal: 0.84, rough: 0.24, explodeVec: l1 });
+            this._addItem('topQuad', [cx, pcbY + 0.022, cz], [0.17, 1, 0.16], [1, 1, 1], { tex: cpuTex, metal: 0.60, rough: 0.34, explodeVec: l1 });
+          }
+          for (const mz of [-0.12, 0.12]) {
+            this._addItem('box', [cx, pcbY + 0.009, cz + mz], [0.18, 0.008, 0.032], [0.16, 0.18, 0.22], { metal: 0.35, rough: 0.50, explodeVec: l1 });
+          }
+          // 2× Flagship GPUs per Superchip (4× total in sleek 2×2 symmetrical grid!)
+          for (const gz of [-0.04, 0.22]) {
+            this._addItem('box', [cx, pcbY + 0.010, gz], [0.23, 0.010, 0.21], [0.10, 0.18, 0.15], { metal: 0.35, rough: 0.45, explodeVec: l1 });
+            this._addItem('box', [cx, pcbY + 0.018, gz], [0.20, 0.009, 0.185], [0.68, 0.66, 0.62], { metal: 0.86, rough: 0.20, explodeVec: l1 });
+            if (gpuTex) {
+              this._addItem('topQuad', [cx, pcbY + 0.024, gz], [0.19, 1, 0.175], [1, 1, 1], { tex: gpuTex, metal: 0.90, rough: 0.14, explodeVec: l1 });
+            }
+          }
+        }
+        // Front Low-Profile ConnectX-9/8/7 SuperNIC Mezzanines + BlueField DPU directly behind front OSFP ports
+        const frontCards = (spec.nicCount || 4) + (spec.dpuCount || 0);
+        const fcW = Math.min(0.15, (W - 0.14) / Math.max(1, frontCards) - 0.016);
+        const fcSpan = frontCards * fcW + (frontCards - 1) * 0.016;
+        for (let i = 0; i < frontCards; i++) {
+          const fx = -fcSpan / 2 + fcW / 2 + i * (fcW + 0.016);
+          const isDpu = i === 0 && (spec.dpuCount || 0) > 0;
+          this._addItem('box', [fx, pcbY + 0.011, 0.51], [fcW, 0.012, 0.18], isDpu ? [0.08, 0.22, 0.28] : [0.10, 0.22, 0.16], { metal: 0.32, rough: 0.52, explodeVec: l1 });
+          this._addItem('box', [fx, pcbY + 0.020, 0.51], [fcW * 0.82, 0.010, 0.14], isDpu ? [0.22, 0.52, 0.62] : copper, { metal: 0.85, rough: 0.24, explodeVec: l1 });
+        }
+
+        // Layer 2: Razor-Thin Full-Coverage CNC Copper Coldplate Assembly + Low-Profile Parallel Liquid Manifold
+        const l2 = [0, 0.42, 0];
+        const cpY = baseY + 0.056;
+        // Thin machined aluminum retention frame
+        this._addItem('box', [0, cpY, -0.04], [W - 0.10, 0.008, D - 0.24], [0.68, 0.72, 0.76], { metal: 0.82, rough: 0.28, explodeVec: l2 });
+        // 2× Full-Length Integrated Superchip Copper Coldplates (covering 1× CPU + 2× GPU each — authentic Bianca/Oberon!)
+        for (const sx of [-1, 1]) {
+          const cx = sx * 0.24;
+          this._addItem('box', [cx, cpY + 0.008, -0.05], [0.26, 0.018, 0.80], copper, { metal: 0.90, rough: 0.20, explodeVec: l2 });
+          this._addItem('topQuad', [cx, cpY + 0.018, -0.05], [0.24, 1, 0.77], [1, 1, 1], { tex: copperTex, metal: 0.86, rough: 0.22, explodeVec: l2 });
+        }
+        // Front NIC/DPU cold-rail bar + Sleek black EPDM parallel pipes routing straight to rear UQDs
+        this._addItem('box', [0, cpY + 0.006, 0.50], [W - 0.16, 0.012, 0.08], copper, { metal: 0.88, rough: 0.22, explodeVec: l2 });
+        for (const px of [-0.42, -0.02, 0.42]) {
+          this._addItem('cyl', [px, cpY + 0.014, -0.06], [0.014, 1.16, 0.014], [0.11, 0.12, 0.14], { rot: [Math.PI / 2, 0, 0], metal: 0.28, rough: 0.60, explodeVec: l2 });
+        }
+        this._addItem('cyl', [0, cpY + 0.014, 0.48], [0.014, 0.86, 0.014], [0.11, 0.12, 0.14], { rot: [0, 0, Math.PI / 2], metal: 0.28, rough: 0.60, explodeVec: l2 });
+
+        // Layer 3: Ultra-Thin 1OU Brushed Aluminum Top Service Lid (sealed flush at 0%, lifts & turns translucent on explode)
+        this._addItem('box', [0, baseY + H - 0.004, 0], [W, 0.008, D], alu, {
+          metal: 0.82, rough: 0.28, lidFactor: 1.0, explodeVec: [0, 0.38, 0],
+        });
+        return;
+      }
+
+      // =========================================================================
+      // ARCHETYPE 2: 2OU ORv3 LIQUID-COOLED ASIC / TPU / TRAINIUM / MAIA / HELIOS 2OU
+      // True 96mm (H=0.192) height! NO internal AC PSUs; front dense optical/OSFP + compact air vents!
+      // =========================================================================
+      if (arch === 'asic_2ou') {
+        const W = 1.08, H = 0.192, D = 1.34;
+        const midY = baseY + H / 2;
+
+        // Layer 0: 2OU ORv3 Brushed Aluminum Chassis + Front Optical/OSFP Bezel + Rear Blind-Mate 48V & UQD
+        this._addItem('box', [0, baseY + 0.006, 0], [W, 0.012, D], alu, { metal: 0.80, rough: 0.30 });
+        this._addItem('box', [-W / 2 + 0.010, midY, 0], [0.020, H, D], alu, { metal: 0.80, rough: 0.30 });
+        this._addItem('box', [W / 2 - 0.010, midY, 0], [0.020, H, D], alu, { metal: 0.80, rough: 0.30 });
+        this._addItem('box', [0, midY, -D / 2 + 0.010], [W, H, 0.020], darkAlu, { metal: 0.65, rough: 0.40 });
+        this._addItem('box', [0, midY, D / 2 - 0.011], [W, H, 0.022], gunmetal, { metal: 0.48, rough: 0.44 });
+        this._addItem('quad', [0, midY, D / 2 + 0.002], [W - 0.04, H - 0.014, 1], [1, 1, 1], { tex: fpTex, metal: 0.25, rough: 0.45 });
+        addFrontOsfpPorts(W, H, D, Math.max(4, spec.nicPorts || 6), -0.022);
+        for (const sx of [-1, 1]) {
+          this._addItem('box', [sx * (W / 2 + 0.010), midY, D / 2 + 0.026], [0.018, H * 0.72, 0.048], gunmetal, { metal: 0.55, rough: 0.40 });
+          this._addItem('box', [sx * (W / 2 + 0.011), baseY + 0.028, D / 2 + 0.032], [0.020, 0.028, 0.030], accentRgb, { metal: 0.22, rough: 0.35, emissive: 0.12 });
+          // Side telescopic rails exploding subtly outward
+          this._addItem('box', [sx * (W / 2 + 0.012), midY, -0.02], [0.010, H * 0.56, D * 0.78], [0.68, 0.72, 0.78], { metal: 0.84, rough: 0.26, explodeVec: [sx * 0.26, 0.05, 0] });
+        }
+        addOrv3RearBlindMate(W, H, D, spec.liquidSharePct > 0, (spec.scaleUpLinks || 0) > 0);
+
+        // Layer 1: 2OU High-Density ASIC PCBA (4× or 8× ASICs + Host CPU + Compact Auxiliary System Fans)
+        const l1 = [0, 0.24, 0];
+        const pcbY = baseY + 0.020;
+        this._addItem('box', [0, pcbY, 0], [W - 0.05, 0.010, D - 0.06], [0.10, 0.13, 0.15], { metal: 0.25, rough: 0.60, explodeVec: l1 });
+        this._addItem('topQuad', [0, pcbY + 0.006, 0], [W - 0.06, 1, D - 0.07], [1, 1, 1], { tex: studioPcbTex, metal: 0.25, rough: 0.55, explodeVec: l1 });
+
+        const accCount = Math.min(8, Math.max(4, spec.accCount || 4));
+        const cols = accCount <= 4 ? 2 : 4;
+        const rows = Math.ceil(accCount / cols);
+        const modW = cols === 2 ? 0.26 : 0.19;
+        const modD = 0.22;
+        const gapX = cols === 2 ? 0.12 : 0.036;
+        const spanX = cols * modW + (cols - 1) * gapX;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            if (idx >= accCount) break;
+            const gx = -spanX / 2 + modW / 2 + c * (modW + gapX);
+            const gz = -0.02 + r * 0.30;
+            this._addItem('box', [gx, pcbY + 0.015, gz], [modW, 0.014, modD], [0.10, 0.18, 0.15], { metal: 0.35, rough: 0.45, explodeVec: l1 });
+            this._addItem('box', [gx, pcbY + 0.025, gz], [modW * 0.88, 0.012, modD * 0.88], [0.68, 0.66, 0.62], { metal: 0.86, rough: 0.20, explodeVec: l1 });
+            if (gpuTex) {
+              this._addItem('topQuad', [gx, pcbY + 0.033, gz], [modW * 0.84, 1, modD * 0.84], [1, 1, 1], { tex: gpuTex, metal: 0.90, rough: 0.14, explodeVec: l1 });
+            }
+          }
+        }
+        // Rear Host CPU + DDR5 DIMMs
+        const cpuCount = Math.min(2, spec.cpuCount || 1);
+        for (let i = 0; i < cpuCount; i++) {
+          const cx = cpuCount === 1 ? 0 : (i === 0 ? -0.22 : 0.22);
+          this._addItem('box', [cx, pcbY + 0.026, -0.40], [0.18, 0.036, 0.18], nickel, { metal: 0.84, rough: 0.24, explodeVec: l1 });
+          if (cpuTex) this._addItem('topQuad', [cx, pcbY + 0.045, -0.40], [0.16, 1, 0.16], [1, 1, 1], { tex: cpuTex, metal: 0.60, rough: 0.34, explodeVec: l1 });
+          for (const side of [-1, 1]) {
+            for (let d = 0; d < 3; d++) {
+              this._addItem('box', [cx + side * (0.11 + d * 0.018), pcbY + 0.030, -0.40], [0.008, 0.044, 0.18], [0.10, 0.36, 0.28], { metal: 0.40, rough: 0.45, explodeVec: l1 });
+            }
+          }
+        }
+        // Compact Front Auxiliary Cooling Fans (4 small 40mm fans for VRM & optics) + Front NIC/On-Die Retimer Zone
+        for (let f = 0; f < 4; f++) {
+          addFan(-0.33 + f * 0.22, pcbY + 0.056, -0.22, 0.088, 0.032, l1);
+        }
+        if (spec.hasDiscreteNic && spec.nic) {
+          const nCount = Math.min(4, spec.nicCount || 2);
+          for (let i = 0; i < nCount; i++) {
+            const nx = -((nCount - 1) * 0.19) / 2 + i * 0.19;
+            this._addItem('box', [nx, pcbY + 0.018, 0.50], [0.14, 0.014, 0.18], [0.09, 0.22, 0.15], { metal: 0.32, rough: 0.52, explodeVec: l1 });
+            this._addItem('box', [nx, pcbY + 0.034, 0.50], [0.12, 0.022, 0.14], darkAlu, { metal: 0.78, rough: 0.28, explodeVec: l1 });
+          }
+        } else if (spec.isIntegratedNic) {
+          // On-Die Direct High-Speed Copper/Twinax Retimer Bar (Maia 200 ATL)
+          this._addItem('box', [0, pcbY + 0.020, 0.50], [0.76, 0.018, 0.12], [0.12, 0.24, 0.32], { metal: 0.48, rough: 0.42, explodeVec: l1 });
+          for (let i = 0; i < 6; i++) {
+            this._addItem('cyl', [-0.30 + i * 0.12, pcbY + 0.026, 0.38], [0.010, 0.22, 0.010], [0.80, 0.84, 0.90], { rot: [Math.PI / 2, 0, 0], metal: 0.90, rough: 0.20, explodeVec: l1 });
+          }
+        }
+
+        // Layer 2: Individual Segmented CNC Copper Coldplates + Parallel Liquid Manifold
+        const l2 = [0, 0.54, 0];
+        const cpY = baseY + 0.118;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            if (idx >= accCount) break;
+            const gx = -spanX / 2 + modW / 2 + c * (modW + gapX);
+            const gz = -0.02 + r * 0.30;
+            this._addItem('box', [gx, cpY, gz], [modW * 0.92, 0.024, modD * 0.92], copper, { metal: 0.90, rough: 0.20, explodeVec: l2 });
+            this._addItem('topQuad', [gx, cpY + 0.013, gz], [modW * 0.86, 1, modD * 0.86], [1, 1, 1], { tex: copperTex, metal: 0.86, rough: 0.22, explodeVec: l2 });
+          }
+        }
+        // Matte-black EPDM parallel supply/return loops routing to rear UQDs
+        for (const sx of [-0.44, 0.44]) {
+          this._addItem('cyl', [sx, cpY + 0.010, -0.05], [0.018, 1.06, 0.018], [0.11, 0.12, 0.14], { rot: [Math.PI / 2, 0, 0], metal: 0.26, rough: 0.62, explodeVec: l2 });
+        }
+        for (let r = 0; r < rows; r++) {
+          const gz = -0.02 + r * 0.30;
+          this._addItem('cyl', [0, cpY + 0.012, gz - 0.05], [0.014, 0.88, 0.014], [0.11, 0.12, 0.14], { rot: [0, 0, Math.PI / 2], metal: 0.26, rough: 0.62, explodeVec: l2 });
+          this._addItem('cyl', [0, cpY + 0.012, gz + 0.05], [0.014, 0.88, 0.014], [0.11, 0.12, 0.14], { rot: [0, 0, Math.PI / 2], metal: 0.26, rough: 0.62, explodeVec: l2 });
+        }
+
+        // Layer 3: 2OU Top Service Cover
+        this._addItem('box', [0, baseY + H - 0.005, 0], [W, 0.010, D], alu, {
+          metal: 0.82, rough: 0.28, lidFactor: 1.0, explodeVec: [0, 0.56, 0],
+        });
+        return;
+      }
+
+      // =========================================================================
+      // ARCHETYPE 3: 4OU ORv3 DUAL-DECK 8-OAM UBB LIQUID CHASSIS (AMD MI355X 4OU / Intel Gaudi 3 4OU)
+      // True 192mm (H=0.365) height! Lower Host CPU Deck + Upper OCP UBB 2×4 8-OAM + 8 Copper Coldplates!
+      // =========================================================================
+      if (arch === 'ubb_4ou') {
+        const W = 1.08, H = 0.365, D = 1.38;
+        const midY = baseY + H / 2;
+
+        // Layer 0: Chunky 4OU ORv3 Brushed Aluminum Chassis + Front Dual-Zone Bezel + Rear 48V Busbar & UQDs
+        this._addItem('box', [0, baseY + 0.008, 0], [W, 0.016, D], alu, { metal: 0.80, rough: 0.30 });
+        this._addItem('box', [-W / 2 + 0.012, midY, 0], [0.024, H, D], alu, { metal: 0.80, rough: 0.30 });
+        this._addItem('box', [W / 2 - 0.012, midY, 0], [0.024, H, D], alu, { metal: 0.80, rough: 0.30 });
+        this._addItem('box', [0, midY, -D / 2 + 0.012], [W, H, 0.024], darkAlu, { metal: 0.65, rough: 0.40 });
+        this._addItem('box', [0, midY, D / 2 - 0.012], [W, H, 0.024], gunmetal, { metal: 0.48, rough: 0.44 });
+        this._addItem('quad', [0, midY, D / 2 + 0.002], [W - 0.05, H - 0.024, 1], [1, 1, 1], { tex: fpTex, metal: 0.25, rough: 0.45 });
+        addFrontOsfpPorts(W, H, D, 8, 0.065);
+        for (const sx of [-1, 1]) {
+          this._addItem('box', [sx * (W / 2 + 0.012), midY, D / 2 + 0.032], [0.022, H * 0.68, 0.054], gunmetal, { metal: 0.55, rough: 0.40 });
+          this._addItem('box', [sx * (W / 2 + 0.013), baseY + 0.045, D / 2 + 0.038], [0.024, 0.042, 0.036], accentRgb, { metal: 0.22, rough: 0.35, emissive: 0.12 });
+          this._addItem('box', [sx * (W / 2 + 0.014), midY, -0.02], [0.012, H * 0.46, D * 0.80], [0.68, 0.72, 0.78], { metal: 0.84, rough: 0.26, explodeVec: [sx * 0.30, 0.08, 0] });
+        }
+        addOrv3RearBlindMate(W, H, D, true, true);
+
+        // Layer 1: LOWER DECK — Dual-Socket Host CPU Motherboard + 24× DDR5 + Mid-Chassis Auxiliary Fan Wall
+        const l1 = [0, 0.18, 0];
+        const cpuPcbY = baseY + 0.024;
+        this._addItem('box', [0, cpuPcbY, 0], [W - 0.06, 0.012, D - 0.08], [0.10, 0.13, 0.15], { metal: 0.25, rough: 0.60, explodeVec: l1 });
+        this._addItem('topQuad', [0, cpuPcbY + 0.007, 0], [W - 0.07, 1, D - 0.09], [1, 1, 1], { tex: studioPcbTex, metal: 0.25, rough: 0.55, explodeVec: l1 });
+        for (let i = 0; i < 2; i++) {
+          const cx = i === 0 ? -0.23 : 0.23;
+          this._addItem('box', [cx, cpuPcbY + 0.038, -0.32], [0.20, 0.056, 0.22], nickel, { metal: 0.84, rough: 0.24, explodeVec: l1 });
+          if (cpuTex) this._addItem('topQuad', [cx, cpuPcbY + 0.067, -0.32], [0.18, 1, 0.19], [1, 1, 1], { tex: cpuTex, metal: 0.60, rough: 0.34, explodeVec: l1 });
+          for (const side of [-1, 1]) {
+            for (let d = 0; d < 6; d++) {
+              this._addItem('box', [cx + side * (0.118 + d * 0.015), cpuPcbY + 0.036, -0.32], [0.007, 0.054, 0.20], [0.10, 0.38, 0.28], { metal: 0.40, rough: 0.45, explodeVec: l1 });
+            }
+          }
+        }
+        // Mid-chassis row of 6× 60mm auxiliary cooling fans (cooling VRMs, DIMMs, and OSFP optics)
+        for (let f = 0; f < 6; f++) {
+          addFan(-0.39 + f * 0.156, cpuPcbY + 0.062, 0.06, 0.115, 0.044, l1);
+        }
+
+        // Layer 2: UPPER DECK — OCP UBB 2.0 Universal Baseboard + 8× OAM Modules (2×4 Grid) + Front NIC / Retimer
+        const l2 = [0, 0.54, 0];
+        const ubbY = baseY + 0.165;
+        this._addItem('box', [0, ubbY, 0.02], [W - 0.08, 0.016, D - 0.18], [0.10, 0.12, 0.15], { metal: 0.25, rough: 0.60, explodeVec: l2 });
+        this._addItem('topQuad', [0, ubbY + 0.009, 0.02], [W - 0.09, 1, D - 0.19], [1, 1, 1], { tex: studioPcbTex, metal: 0.25, rough: 0.55, explodeVec: l2 });
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 4; c++) {
+            const gx = -0.33 + c * 0.22, gz = -0.18 + r * 0.34;
+            this._addItem('box', [gx, ubbY + 0.018, gz], [0.185, 0.016, 0.24], [0.10, 0.18, 0.15], { metal: 0.35, rough: 0.45, explodeVec: l2 });
+            this._addItem('box', [gx, ubbY + 0.032, gz], [0.165, 0.014, 0.215], [0.68, 0.66, 0.62], { metal: 0.86, rough: 0.20, explodeVec: l2 });
+            if (gpuTex) this._addItem('topQuad', [gx, ubbY + 0.040, gz], [0.158, 1, 0.208], [1, 1, 1], { tex: gpuTex, metal: 0.90, rough: 0.14, explodeVec: l2 });
+          }
+        }
+        // Front 8× Discrete NICs (MI355X) OR On-Die RoCEv2 OSFP800 Retimer Bar (Gaudi 3)
+        if (spec.hasDiscreteNic) {
+          for (let i = 0; i < 8; i++) {
+            const nx = -0.385 + i * 0.11;
+            this._addItem('box', [nx, ubbY + 0.022, 0.48], [0.092, 0.016, 0.16], [0.09, 0.22, 0.15], { metal: 0.32, rough: 0.52, explodeVec: l2 });
+            this._addItem('box', [nx, ubbY + 0.040, 0.48], [0.080, 0.024, 0.13], darkAlu, { metal: 0.78, rough: 0.28, explodeVec: l2 });
+          }
+        } else {
+          this._addItem('box', [0, ubbY + 0.024, 0.48], [0.84, 0.022, 0.12], [0.12, 0.24, 0.34], { metal: 0.50, rough: 0.40, explodeVec: l2 });
+        }
+
+        // Layer 3: 8× Individual CNC Copper OAM Coldplates + 4 Parallel EPDM Liquid Circuits + Internal CDM
+        const l3 = [0, 0.88, 0];
+        const cpY = baseY + 0.275;
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 4; c++) {
+            const gx = -0.33 + c * 0.22, gz = -0.18 + r * 0.34;
+            this._addItem('box', [gx, cpY, gz], [0.175, 0.028, 0.225], copper, { metal: 0.90, rough: 0.20, explodeVec: l3 });
+            this._addItem('topQuad', [gx, cpY + 0.015, gz], [0.165, 1, 0.212], [1, 1, 1], { tex: copperTex, metal: 0.86, rough: 0.22, explodeVec: l3 });
+          }
+        }
+        // Internal Coolant Distribution Manifold (CDM) & 4 Parallel Loop Tubes
+        this._addItem('box', [0, cpY + 0.008, -0.48], [0.92, 0.032, 0.064], [0.74, 0.78, 0.84], { metal: 0.88, rough: 0.22, explodeVec: l3 });
+        for (let c = 0; c < 4; c++) {
+          const gx = -0.33 + c * 0.22;
+          this._addItem('cyl', [gx - 0.035, cpY + 0.016, -0.08], [0.015, 0.86, 0.015], [0.11, 0.12, 0.14], { rot: [Math.PI / 2, 0, 0], metal: 0.26, rough: 0.62, explodeVec: l3 });
+          this._addItem('cyl', [gx + 0.035, cpY + 0.016, -0.08], [0.015, 0.86, 0.015], [0.11, 0.12, 0.14], { rot: [Math.PI / 2, 0, 0], metal: 0.26, rough: 0.62, explodeVec: l3 });
+        }
+
+        // Layer 4: 4OU Top Service Lid
+        this._addItem('box', [0, baseY + H - 0.006, 0], [W, 0.012, D], alu, {
+          metal: 0.82, rough: 0.28, lidFactor: 1.0, explodeVec: [0, 0.84, 0],
+        });
+        return;
+      }
+
+      // =========================================================================
+      // ARCHETYPE 4: 8U 19" EIA ENTERPRISE GPU SERVER (NVIDIA HGX B200 8U)
+      // True towering 8U (H=0.620)! Front NVMe + Dual-Row 80mm Fan Wall + Rear 6× CRPS AC PSUs +
+      // Lower Dual-CPU Deck + Upper 8-GPU HGX Baseboard + 8 Towering Copper/Gold Fin-Stack Heatsinks!
+      // =========================================================================
+      if (arch === 'enterprise_8u') {
+        const W = 0.96, H = 0.620, D = 1.44;
+        const midY = baseY + H / 2;
+
+        // Layer 0: Towering 8U 19" EIA Chassis + Front 8× NVMe Drive Bays + Giant Dual-Row 80mm Fan Wall
+        this._addItem('box', [0, baseY + 0.010, 0], [W, 0.020, D], alu, { metal: 0.78, rough: 0.32 });
+        this._addItem('box', [-W / 2 + 0.014, midY, 0], [0.028, H, D], alu, { metal: 0.78, rough: 0.32 });
+        this._addItem('box', [W / 2 - 0.014, midY, 0], [0.028, H, D], alu, { metal: 0.78, rough: 0.32 });
+        this._addItem('box', [0, midY, -D / 2 + 0.014], [W, H, 0.028], darkAlu, { metal: 0.65, rough: 0.40 });
+        // 19" EIA Front Rack-Mount Ears & Heavy Steel Grab Handles
+        for (const sx of [-1, 1]) {
+          this._addItem('box', [sx * (W / 2 + 0.026), midY, D / 2 - 0.012], [0.052, H, 0.018], gunmetal, { metal: 0.65, rough: 0.38 });
+          this._addItem('box', [sx * (W / 2 + 0.026), midY, D / 2 + 0.042], [0.022, H * 0.52, 0.072], gunmetal, { metal: 0.58, rough: 0.40 });
+          this._addItem('box', [sx * (W / 2 + 0.027), baseY + 0.06, D / 2 + 0.048], [0.024, 0.056, 0.042], accentRgb, { metal: 0.22, rough: 0.35, emissive: 0.12 });
+        }
+        // Front Lower Bay: 8× Hot-Swap U.2/E1.S NVMe SSD Drive Caddies
+        this._addItem('box', [0, baseY + 0.095, D / 2 - 0.016], [W - 0.04, 0.16, 0.032], gunmetal, { metal: 0.45, rough: 0.48 });
+        for (let d = 0; d < 8; d++) {
+          const dx = -0.385 + d * 0.11;
+          this._addItem('box', [dx, baseY + 0.095, D / 2 + 0.004], [0.095, 0.12, 0.018], [0.18, 0.20, 0.24], { metal: 0.55, rough: 0.40 });
+          this._addItem('box', [dx, baseY + 0.050, D / 2 + 0.015], [0.075, 0.014, 0.008], accentRgb, { emissive: 0.4 });
+        }
+        // Front Upper Bay: Massive Dual-Row Counter-Rotating 80mm PWM Fan Wall (2 rows × 5 giant fans!)
+        for (let row = 0; row < 2; row++) {
+          for (let col = 0; col < 5; col++) {
+            addFan(-0.34 + col * 0.17, baseY + 0.275 + row * 0.175, D / 2 - 0.035, 0.152, 0.064);
+          }
+        }
+        // Rear Lower Bay: 6× Hot-Swap 3.3kW Titanium CRPS AC PSU Sleds (slide rearward on explode!)
+        for (let p = 0; p < 6; p++) {
+          const px = -0.35 + p * 0.14;
+          const pExp = [0, 0, -0.42];
+          this._addItem('box', [px, baseY + 0.095, -D / 2 + 0.22], [0.122, 0.14, 0.42], [0.68, 0.72, 0.76], { metal: 0.82, rough: 0.28, explodeVec: pExp });
+          this._addItem('box', [px, baseY + 0.095, -D / 2 - 0.004], [0.114, 0.12, 0.022], gunmetal, { metal: 0.42, rough: 0.48, explodeVec: pExp });
+          this._addItem('box', [px - 0.03, baseY + 0.055, -D / 2 - 0.020], [0.028, 0.055, 0.016], accentRgb, { metal: 0.22, rough: 0.35, explodeVec: pExp });
+        }
+
+        // Layer 1: LOWER DECK — Dual-Socket x86 Host Motherboard + 24× DDR5 + Rear PCIe Gen5/6 NIC/DPU Risers
+        const l1 = [0, 0.16, 0];
+        const cpuY = baseY + 0.036;
+        this._addItem('box', [0, cpuY, 0.06], [W - 0.08, 0.014, 0.92], [0.10, 0.13, 0.15], { metal: 0.25, rough: 0.60, explodeVec: l1 });
+        this._addItem('topQuad', [0, cpuY + 0.008, 0.06], [W - 0.09, 1, 0.90], [1, 1, 1], { tex: studioPcbTex, metal: 0.25, rough: 0.55, explodeVec: l1 });
+        for (let i = 0; i < 2; i++) {
+          const cx = i === 0 ? -0.20 : 0.20;
+          this._addItem('box', [cx, cpuY + 0.056, 0.04], [0.18, 0.092, 0.20], nickel, { metal: 0.84, rough: 0.24, explodeVec: l1 });
+          if (cpuTex) this._addItem('topQuad', [cx, cpuY + 0.104, 0.04], [0.16, 1, 0.18], [1, 1, 1], { tex: cpuTex, metal: 0.60, rough: 0.34, explodeVec: l1 });
+          for (const side of [-1, 1]) {
+            for (let d = 0; d < 5; d++) {
+              this._addItem('box', [cx + side * (0.105 + d * 0.014), cpuY + 0.042, 0.04], [0.007, 0.062, 0.19], [0.10, 0.38, 0.28], { metal: 0.40, rough: 0.45, explodeVec: l1 });
+            }
+          }
+        }
+        // Side-Exploding Rear PCIe Gen5/6 NIC/DPU Riser Cage (8× ConnectX-8 + 2× BlueField-3)
+        for (let n = 0; n < 4; n++) {
+          const nx = -0.30 + n * 0.20;
+          this._addItem('box', [nx, baseY + 0.23, -D / 2 + 0.18], [0.16, 0.020, 0.24], [0.09, 0.22, 0.16], { metal: 0.32, rough: 0.52, explodeVec: [0, 0.30, -0.32] });
+          this._addItem('box', [nx, baseY + 0.255, -D / 2 + 0.18], [0.13, 0.028, 0.19], n === 0 ? [0.22, 0.52, 0.62] : copper, { metal: 0.84, rough: 0.24, explodeVec: [0, 0.30, -0.32] });
+        }
+
+        // Layer 2: UPPER DECK — Iconic NVIDIA HGX B200 8-GPU Baseboard (2×4 SXM6) + 2× NVSwitch 4
+        const l2 = [0, 0.54, 0];
+        const hgxY = baseY + 0.220;
+        this._addItem('box', [0, hgxY, 0.04], [W - 0.08, 0.020, 0.96], [0.10, 0.12, 0.14], { metal: 0.25, rough: 0.60, explodeVec: l2 });
+        this._addItem('topQuad', [0, hgxY + 0.011, 0.04], [W - 0.09, 1, 0.94], [1, 1, 1], { tex: studioPcbTex, metal: 0.25, rough: 0.55, explodeVec: l2 });
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 4; c++) {
+            const gx = -0.30 + c * 0.20, gz = -0.18 + r * 0.42;
+            this._addItem('box', [gx, hgxY + 0.022, gz], [0.175, 0.016, 0.22], [0.10, 0.18, 0.15], { metal: 0.35, rough: 0.45, explodeVec: l2 });
+            this._addItem('box', [gx, hgxY + 0.036, gz], [0.155, 0.014, 0.195], [0.68, 0.66, 0.62], { metal: 0.86, rough: 0.20, explodeVec: l2 });
+            if (gpuTex) this._addItem('topQuad', [gx, hgxY + 0.044, gz], [0.148, 1, 0.188], [1, 1, 1], { tex: gpuTex, metal: 0.90, rough: 0.14, explodeVec: l2 });
+          }
+        }
+        // Central 2× NVSwitch 4 chips between the 2 rows of B200 GPUs
+        for (const sx of [-0.16, 0.16]) {
+          this._addItem('box', [sx, hgxY + 0.028, 0.03], [0.11, 0.026, 0.11], [0.24, 0.26, 0.30], { metal: 0.72, rough: 0.32, explodeVec: l2 });
+        }
+
+        // Layer 3: 8× Towering Sculpted Fin-Stack Copper/Gold Heatsink Modules (Air/Hybrid 8U Signature!)
+        const l3 = [0, 0.98, 0];
+        const hsY = baseY + 0.435;
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 4; c++) {
+            const gx = -0.30 + c * 0.20, gz = -0.18 + r * 0.42;
+            this._addItem('box', [gx, hsY, gz], [0.168, 0.24, 0.26], [0.20, 0.22, 0.25], { metal: 0.70, rough: 0.34, explodeVec: l3 });
+            this._addItem('box', [gx, hsY + 0.125, gz], [0.172, 0.016, 0.266], gold, { metal: 0.88, rough: 0.22, explodeVec: l3 });
+            this._addItem('box', [gx, hsY - 0.118, gz], [0.165, 0.018, 0.24], copper, { metal: 0.90, rough: 0.20, explodeVec: l3 });
+          }
+        }
+
+        // Layer 4: 8U Top Chassis Cover
+        this._addItem('box', [0, baseY + H - 0.008, 0], [W, 0.016, D], alu, {
+          metal: 0.80, rough: 0.30, lidFactor: 1.0, explodeVec: [0, 1.02, 0],
+        });
+        return;
+      }
+
+      // =========================================================================
+      // ARCHETYPE 5: 2OU AIR-COOLED CPU HEAD / ALL-FLASH 24× E3.S NVMe STORAGE
+      // True 96mm (H=0.192)! ZERO GPU, ZERO liquid copper coldplates!
+      // =========================================================================
+      const W = 1.08, H = 0.192, D = 1.30;
+      const midY = baseY + H / 2;
+      const isStorage = (spec.id || '').includes('storage') || (spec.name || '').toLowerCase().includes('nvme');
+
+      // Layer 0: 2OU ORv3 Air-Cooled Chassis + Front 24× E3.S NVMe Cage (Storage) or Honeycomb Intake (Head)
+      this._addItem('box', [0, baseY + 0.006, 0], [W, 0.012, D], alu, { metal: 0.80, rough: 0.30 });
+      this._addItem('box', [-W / 2 + 0.010, midY, 0], [0.020, H, D], alu, { metal: 0.80, rough: 0.30 });
+      this._addItem('box', [W / 2 - 0.010, midY, 0], [0.020, H, D], alu, { metal: 0.80, rough: 0.30 });
+      this._addItem('box', [0, midY, -D / 2 + 0.010], [W, H, 0.020], darkAlu, { metal: 0.65, rough: 0.40 });
+      this._addItem('box', [0, midY, D / 2 - 0.011], [W, H, 0.022], gunmetal, { metal: 0.48, rough: 0.44 });
+      if (isStorage) {
+        // Authentic 24 vertical E3.S hot-swap NVMe SSD sleds across front face!
+        for (let s = 0; s < 24; s++) {
+          const sx = -0.472 + s * 0.041;
+          this._addItem('box', [sx, midY, D / 2 + 0.006], [0.033, H * 0.78, 0.018], [0.22, 0.25, 0.30], { metal: 0.62, rough: 0.36 });
+          this._addItem('box', [sx, baseY + 0.032, D / 2 + 0.016], [0.022, 0.016, 0.006], s % 3 === 0 ? [0.12, 0.86, 0.42] : accentRgb, { emissive: 0.45 });
+        }
+      } else {
+        this._addItem('quad', [0, midY, D / 2 + 0.002], [W - 0.04, H - 0.014, 1], [1, 1, 1], { tex: fpTex, metal: 0.25, rough: 0.45 });
+      }
+      for (const sx of [-1, 1]) {
+        this._addItem('box', [sx * (W / 2 + 0.010), midY, D / 2 + 0.026], [0.018, H * 0.72, 0.048], gunmetal, { metal: 0.55, rough: 0.40 });
+        this._addItem('box', [sx * (W / 2 + 0.011), baseY + 0.028, D / 2 + 0.032], [0.020, 0.028, 0.030], accentRgb, { metal: 0.22, rough: 0.35, emissive: 0.12 });
+      }
+      addOrv3RearBlindMate(W, H, D, false, false);
+
+      // Layer 1: Dual-Socket Air-Cooled Motherboard + Mid 6-Fan Wall + Aluminum Finned CPU Heatsinks + 4× 400G NICs
+      const l1 = [0, 0.26, 0];
+      const pcbY = baseY + 0.020;
+      this._addItem('box', [0, pcbY, -0.08], [W - 0.06, 0.010, D - 0.24], [0.10, 0.13, 0.15], { metal: 0.25, rough: 0.60, explodeVec: l1 });
+      this._addItem('topQuad', [0, pcbY + 0.006, -0.08], [W - 0.07, 1, D - 0.25], [1, 1, 1], { tex: studioPcbTex, metal: 0.25, rough: 0.55, explodeVec: l1 });
+      // Mid-chassis high-static-pressure 6-fan wall
+      for (let f = 0; f < 6; f++) {
+        addFan(-0.39 + f * 0.156, pcbY + 0.074, 0.16, 0.132, 0.052, l1);
+      }
+      // Dual-Socket CPUs with Tall Brushed Aluminum Finned Air Heatsinks + 24× DDR5 DIMMs
+      for (let i = 0; i < 2; i++) {
+        const cx = i === 0 ? -0.24 : 0.24;
+        this._addItem('box', [cx, pcbY + 0.064, -0.18], [0.20, 0.108, 0.24], nickel, { metal: 0.86, rough: 0.24, explodeVec: l1 });
+        if (cpuTex) this._addItem('topQuad', [cx, pcbY + 0.120, -0.18], [0.18, 1, 0.20], [1, 1, 1], { tex: cpuTex, metal: 0.60, rough: 0.34, explodeVec: l1 });
+        for (const side of [-1, 1]) {
+          for (let d = 0; d < 6; d++) {
+            this._addItem('box', [cx + side * (0.116 + d * 0.014), pcbY + 0.044, -0.18], [0.007, 0.068, 0.22], [0.10, 0.38, 0.28], { metal: 0.40, rough: 0.45, explodeVec: l1 });
+          }
+        }
+      }
+      // 4× OCP 3.0 400G NIC Cards at Rear I/O Zone
+      for (let n = 0; n < 4; n++) {
+        const nx = -0.33 + n * 0.22;
+        this._addItem('box', [nx, pcbY + 0.022, -0.50], [0.16, 0.016, 0.18], [0.09, 0.22, 0.16], { metal: 0.32, rough: 0.52, explodeVec: l1 });
+        this._addItem('box', [nx, pcbY + 0.044, -0.50], [0.14, 0.028, 0.14], darkAlu, { metal: 0.80, rough: 0.28, explodeVec: l1 });
+      }
+
+      // Layer 2: 2OU Top Service Cover
+      this._addItem('box', [0, baseY + H - 0.005, 0], [W, 0.010, D], alu, {
+        metal: 0.82, rough: 0.28, lidFactor: 1.0, explodeVec: [0, 0.42, 0],
+      });
+      return;
+    }
+
+    // ================= SWITCH / POWER / COOLING COMPONENT 3D VIEWS =================
     const W = 1.06;
     const D = spec.category.startsWith('switch') ? 0.92 : spec.category === 'power' ? 1.0 : 1.32;
     const H = Math.min(0.42, Math.max(0.11, spec.uHeight * 0.095));
     const baseY = -0.18;
     const midY = baseY + H / 2;
 
-    const vt = VENDOR_THEMES[spec.vendor] || VENDOR_THEMES.Custom;
-    const accentRgb = hexToRgb01(vt.accent);
     const chassisMetal = isLight ? [0.74, 0.79, 0.86] : [0.22, 0.27, 0.36];
     const darkMetal = isLight ? [0.42, 0.48, 0.56] : [0.10, 0.13, 0.20];
 
     // Bottom Steel Floor + Left/Right/Rear Chassis Walls
-    this._addItem('box', [0, baseY + 0.008, 0], [W, 0.016, D], chassisMetal, { specPower: 60, specStrength: 0.75 });
-    this._addItem('box', [-W / 2 + 0.01, midY, 0], [0.02, H, D], chassisMetal, { specPower: 60, specStrength: 0.7 });
-    this._addItem('box', [W / 2 - 0.01, midY, 0], [0.02, H, D], chassisMetal, { specPower: 60, specStrength: 0.7 });
-    this._addItem('box', [0, midY, -D / 2 + 0.01], [W, H, 0.02], darkMetal, { specPower: 48, specStrength: 0.55 });
+    this._addItem('box', [0, baseY + 0.008, 0], [W, 0.016, D], chassisMetal, { specPower: 60, specStrength: 0.75, metal: 0.78, rough: 0.32 });
+    this._addItem('box', [-W / 2 + 0.01, midY, 0], [0.02, H, D], chassisMetal, { specPower: 60, specStrength: 0.7, metal: 0.78, rough: 0.32 });
+    this._addItem('box', [W / 2 - 0.01, midY, 0], [0.02, H, D], chassisMetal, { specPower: 60, specStrength: 0.7, metal: 0.78, rough: 0.32 });
+    this._addItem('box', [0, midY, -D / 2 + 0.01], [W, H, 0.02], darkMetal, { specPower: 48, specStrength: 0.55, metal: 0.65, rough: 0.40 });
 
     // Front Faceplate Backing + Crisp High-DPI Textured Faceplate
     this._addItem('box', [0, midY, D / 2 - 0.01], [W, H, 0.02], darkMetal, { specPower: 52, specStrength: 0.6 });
     const fpTex = createFaceplateTexture(this.gl, spec, spec.shortName || spec.name, isLight);
     this.textures.push(fpTex);
     this._addItem('quad', [0, midY, D / 2 + 0.002], [W - 0.02, H - 0.01, 1], [1, 1, 1], {
-      tex: fpTex, specPower: 44, specStrength: 0.35,
+      tex: fpTex, specPower: 44, specStrength: 0.35, metal: 0.25, rough: 0.45,
     });
 
     // ORv3 Left & Right Front Toolless Grab Handles
     for (const sx of [-1, 1]) {
       this._addItem('box', [sx * (W / 2 - 0.03), midY, D / 2 + 0.032], [0.024, H * 0.65, 0.048], accentRgb, {
-        specPower: 55, specStrength: 0.65,
+        specPower: 55, specStrength: 0.65, metal: 0.35, rough: 0.35,
       });
     }
 
     // Rear 48V Copper Blind-Mate Busbar Clip
     this._addItem('box', [0.18, midY, -D / 2 - 0.028], [0.14, Math.min(H * 0.55, 0.07), 0.056], [0.88, 0.52, 0.22], {
-      specPower: 80, specStrength: 0.95,
+      specPower: 80, specStrength: 0.95, metal: 0.90, rough: 0.20,
     });
 
     // Animated Removable Top Aluminum Lid (lifts up + turns translucent when Cutaway is enabled!)
     this._addItem('box', [0, baseY + H + 0.006, 0], [W, 0.012, D], chassisMetal, {
-      specPower: 64, specStrength: 0.78, lidFactor: 1.0,
+      specPower: 64, specStrength: 0.78, metal: 0.80, rough: 0.30, lidFactor: 1.0,
     });
 
-    // ================= INTERNAL HARDWARE ARCHITECTURE BY TYPE =================
-    const pcbTex = createPcbTexture(this.gl);
+    const pcbTex = createStudioPcbTexture(this.gl);
     this.textures.push(pcbTex);
 
-    if (spec.category === 'compute_gpu' || spec.category === 'compute_cpu') {
-      // Mainboard PCB
-      const pcbY = baseY + 0.022;
-      this._addItem('topQuad', [0, pcbY, 0], [W - 0.06, 1, D - 0.08], [1, 1, 1], {
-        tex: pcbTex, specPower: 28, specStrength: 0.25,
-      });
-
-      // Mid-Chassis High-Static-Pressure Fan Wall (6 sculpted fans, separating Rear CPU & Front GPU/NIC bays)
-      const fanZ = -0.10;
-      for (let i = 0; i < 6; i++) {
-        const fx = -0.38 + i * 0.152;
-        this._addItem('box', [fx, pcbY + H * 0.40, fanZ], [0.135, H * 0.72, 0.06], [0.14, 0.17, 0.23], { specPower: 36, specStrength: 0.45 });
-        this._addItem('cyl', [fx, pcbY + H * 0.40, fanZ], [0.055, H * 0.45, 0.055], [0.35, 0.42, 0.52], { specPower: 58, specStrength: 0.7 });
-      }
-
-      // GPU / AI ASIC Modules with Copper/Nickel Coldplates & Blue/Red Liquid Loops (Center Bay)
-      const accCount = Math.min(8, spec.accCount || 0);
-      if (accCount > 0 && spec.acc) {
-        const cols = accCount <= 4 ? accCount : 4;
-        const rows = Math.ceil(accCount / cols);
-        const modW = Math.min(0.20, 0.84 / cols - 0.03);
-        const modD = rows === 1 ? 0.24 : 0.18;
-        const chipTex = createChipTopTexture(
-          this.gl,
-          spec.acc.vendor,
-          spec.acc.name.replace(/NVIDIA |AMD Instinct |Google |AWS |Intel |Microsoft |Huawei /g, '').replace(/\s*\(.*$/, '').slice(0, 15),
-          `${spec.acc.hbmGB}GB HBM · ${spec.acc.tdpW}W`,
-          spec.liquidSharePct > 0
-        );
-        this.textures.push(chipTex);
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const idx = r * cols + c;
-            if (idx >= accCount) break;
-            const gx = -((cols - 1) * (modW + 0.032)) / 2 + c * (modW + 0.032);
-            const gz = (rows === 1 ? 0.16 : 0.06 + r * 0.21);
-
-            // Organic package substrate
-            this._addItem('box', [gx, pcbY + 0.015, gz], [modW, 0.022, modD], [0.09, 0.24, 0.16], { specPower: 30, specStrength: 0.35 });
-            // Machined Copper/Nickel Coldplate or Heatsink
-            const cpH = spec.liquidSharePct > 0 ? 0.038 : Math.min(H * 0.65, 0.09);
-            this._addItem('box', [gx, pcbY + 0.026 + cpH / 2, gz], [modW * 0.88, cpH, modD * 0.86],
-              spec.liquidSharePct > 0 ? [0.78, 0.48, 0.28] : [0.72, 0.76, 0.82],
-              { specPower: 76, specStrength: 0.9 }
-            );
-            // Crisp Vendor Logo Etched Top Plate
-            this._addItem('topQuad', [gx, pcbY + 0.028 + cpH, gz], [modW * 0.82, 1, modD * 0.80], [1, 1, 1], {
-              tex: chipTex, specPower: 56, specStrength: 0.55,
-            });
-          }
-        }
-
-        // 3D Blue Supply & Red Return Liquid Cooling Distribution Pipes across GPUs!
-        if (spec.liquidSharePct > 0) {
-          this._addItem('box', [-0.44, pcbY + 0.055, -0.04], [0.022, 0.022, D - 0.24], [0.05, 0.62, 0.95], { specPower: 64, specStrength: 0.85 });
-          this._addItem('box', [0.44, pcbY + 0.055, -0.04], [0.022, 0.022, D - 0.24], [0.92, 0.18, 0.32], { specPower: 64, specStrength: 0.85 });
-          for (let r = 0; r < rows; r++) {
-            const gz = (rows === 1 ? 0.16 : 0.06 + r * 0.21);
-            this._addItem('box', [0, pcbY + 0.056, gz - 0.035], [0.88, 0.015, 0.015], [0.05, 0.62, 0.95], { specPower: 60, specStrength: 0.8 });
-            this._addItem('box', [0, pcbY + 0.056, gz + 0.035], [0.88, 0.015, 0.015], [0.92, 0.18, 0.32], { specPower: 60, specStrength: 0.8 });
-          }
-        }
-      }
-
-      // Host CPU Sockets + DDR5 DIMM Banks (Rear Bay)
-      const cpuCount = Math.min(4, spec.cpuCount || 0);
-      if (cpuCount > 0 && spec.cpu) {
-        const cpuTex = createChipTopTexture(
-          this.gl,
-          spec.cpu.vendor,
-          spec.cpu.name.replace(/AMD |Intel |NVIDIA |Huawei /g, '').replace(/\s*\(.*$/, '').slice(0, 15),
-          `${spec.cpu.cores}C · ${spec.cpu.tdpW}W`,
-          false
-        );
-        this.textures.push(cpuTex);
-
-        for (let i = 0; i < cpuCount; i++) {
-          const cx = cpuCount === 1 ? 0 : (i === 0 ? -0.22 : 0.22);
-          const cz = -0.38;
-          const hsH = Math.min(H * 0.62, 0.075);
-          this._addItem('box', [cx, pcbY + hsH / 2 + 0.008, cz], [0.18, hsH, 0.22], [0.76, 0.80, 0.86], { specPower: 72, specStrength: 0.88 });
-          this._addItem('topQuad', [cx, pcbY + hsH + 0.01, cz], [0.16, 1, 0.18], [1, 1, 1], { tex: cpuTex, specPower: 50, specStrength: 0.5 });
-
-          // Flanking Vertical DDR5 DIMM Sticks
-          for (const side of [-1, 1]) {
-            for (let d = 0; d < 4; d++) {
-              this._addItem('box', [cx + side * (0.115 + d * 0.018), pcbY + 0.032, cz], [0.008, 0.055, 0.20], [0.10, 0.38, 0.28], {
-                specPower: 40, specStrength: 0.45,
-              });
-            }
-          }
-        }
-      }
-
-      // ================= FRONT I/O BAY: PHYSICAL OCP 3.0 / PCIe AI NIC & DPU CARDS =================
-      const nicBayZ = 0.50;
-      const nicCardD = 0.21;
-      const nicCardH = Math.min(H * 0.46, 0.044);
-      const dpuSlots = spec.dpu && spec.dpuCount > 0 ? Math.min(2, spec.dpuCount) : 0;
-      const discreteNicSlots = spec.hasDiscreteNic && spec.nic ? Math.min(8, spec.nicCount) : 0;
-
-      // 1) Discrete Front-End DPU / IPU Card(s) on Left Side of Front NIC Bay
-      if (dpuSlots > 0) {
-        const dpuTex = createChipTopTexture(
-          this.gl,
-          spec.dpu.vendor,
-          (spec.dpu.shortName || spec.dpu.name).slice(0, 16),
-          `DPU · ${spec.dpu.portSpeedG}G`,
-          false
-        );
-        this.textures.push(dpuTex);
-        const dpuAccent = hexToRgb01((VENDOR_THEMES[spec.dpu.vendor] || VENDOR_THEMES.Custom).accent);
-        const dpuW = dpuSlots === 1 ? 0.16 : 0.11;
-        for (let i = 0; i < dpuSlots; i++) {
-          const dx = -0.37 + i * (dpuW + 0.018);
-          // DPU PCB + Gold PCIe Gen5/6 Connector + Anodized Teal/Silver Heatsink
-          this._addItem('box', [dx, pcbY + 0.010, nicBayZ], [dpuW, 0.010, nicCardD], [0.06, 0.18, 0.24], { specPower: 32, specStrength: 0.4 });
-          this._addItem('box', [dx, pcbY + 0.008, nicBayZ - nicCardD / 2 - 0.008], [dpuW * 0.72, 0.012, 0.014], [0.92, 0.74, 0.20], { specPower: 75, specStrength: 0.9 });
-          this._addItem('box', [dx, pcbY + 0.015 + nicCardH / 2, nicBayZ], [dpuW * 0.88, nicCardH, nicCardD * 0.82], [0.16, 0.46, 0.56], { specPower: 72, specStrength: 0.88 });
-          this._addItem('topQuad', [dx, pcbY + 0.017 + nicCardH, nicBayZ], [dpuW * 0.84, 1, nicCardD * 0.78], [1, 1, 1], { tex: dpuTex, specPower: 52, specStrength: 0.55 });
-          // Aligned Front QSFP/OSFP Cage for DPU
-          this._addItem('box', [dx, midY - 0.01, D / 2 + 0.022], [0.036, 0.024, 0.048], [0.68, 0.76, 0.84], { specPower: 75, specStrength: 0.9 });
-          this._addItem('box', [dx, midY - 0.01, D / 2 + 0.048], [0.026, 0.008, 0.006], dpuAccent, { emissive: 0.7 });
-        }
-      }
-
-      // 2) Discrete Scale-Out AI SuperNIC Cards (ConnectX-9/8/7, Thor Ultra/2, Vulcano, Pollara, Nitro, Titanium, HiNIC3)
-      if (discreteNicSlots > 0) {
-        const nicTex = createChipTopTexture(
-          this.gl,
-          spec.nic.vendor,
-          (spec.nic.shortName || spec.nic.name).slice(0, 16),
-          `${spec.nic.bandwidthGbps || spec.nic.portSpeedG}G · PCIe${spec.nic.pcieGen || 6}`,
-          true
-        );
-        this.textures.push(nicTex);
-        const nicAccent = hexToRgb01((VENDOR_THEMES[spec.nic.vendor] || VENDOR_THEMES.Custom).accent);
-        const zoneStartX = dpuSlots > 0 ? -0.15 : -0.42;
-        const zoneEndX = 0.44;
-        const zoneW = zoneEndX - zoneStartX;
-        const gap = discreteNicSlots >= 6 ? 0.012 : 0.022;
-        const cardW = Math.min(0.16, (zoneW - (discreteNicSlots - 1) * gap) / discreteNicSlots);
-        const totalSpan = discreteNicSlots * cardW + (discreteNicSlots - 1) * gap;
-        const firstX = (zoneStartX + zoneEndX) / 2 - totalSpan / 2 + cardW / 2;
-
-        for (let i = 0; i < discreteNicSlots; i++) {
-          const nx = firstX + i * (cardW + gap);
-          // OCP 3.0 / HHHL NIC PCB Substrate
-          this._addItem('box', [nx, pcbY + 0.010, nicBayZ], [cardW, 0.010, nicCardD], [0.08, 0.22, 0.14], { specPower: 34, specStrength: 0.42 });
-          // PCIe Gen5/6 Gold Edge Connector Slot into Mainboard
-          this._addItem('box', [nx, pcbY + 0.008, nicBayZ - nicCardD / 2 - 0.008], [cardW * 0.74, 0.012, 0.014], [0.92, 0.74, 0.20], { specPower: 78, specStrength: 0.92 });
-          // NIC ASIC Copper/Dark-Anodized Heatsink
-          this._addItem('box', [nx, pcbY + 0.015 + nicCardH / 2, nicBayZ], [cardW * 0.88, nicCardH, nicCardD * 0.80], [0.24, 0.27, 0.34], { specPower: 76, specStrength: 0.9 });
-          // Etched Vendor Logo + NIC Model Top Plate
-          this._addItem('topQuad', [nx, pcbY + 0.017 + nicCardH, nicBayZ], [cardW * 0.84, 1, nicCardD * 0.76], [1, 1, 1], { tex: nicTex, specPower: 55, specStrength: 0.55 });
-          // Internal High-Speed Shielded Bridge from NIC Card straight into Front Bezel OSFP Cage!
-          this._addItem('box', [nx, pcbY + 0.018, nicBayZ + nicCardD / 2 + 0.032], [Math.min(cardW * 0.6, 0.044), 0.022, 0.068], [0.58, 0.64, 0.72], { specPower: 70, specStrength: 0.82 });
-          // Protruding Front OSFP 800G / 1.6T Transceiver Cage
-          this._addItem('box', [nx, midY - 0.01, D / 2 + 0.022], [Math.min(cardW * 0.75, 0.038), 0.024, 0.048], [0.68, 0.72, 0.78], { specPower: 75, specStrength: 0.9 });
-          this._addItem('box', [nx, midY - 0.01, D / 2 + 0.048], [Math.min(cardW * 0.6, 0.028), 0.008, 0.006], nicAccent, { emissive: 0.7 });
-        }
-      } else if (spec.isIntegratedNic && spec.integratedNic) {
-        // 3) On-Die Integrated NIC Architecture (e.g. Intel Gaudi 3 RoCEv2, Microsoft Maia 200 ATL)
-        // Render UBB Front Retimer / Optical Breakout Mezzanine with direct twinax trace bars from ASICs!
-        const intPorts = Math.min(8, spec.integratedNic.ports || 6);
-        const retTex = createChipTopTexture(
-          this.gl,
-          spec.vendor,
-          (spec.integratedNic.shortName || 'On-Die NIC').slice(0, 16),
-          `${intPorts}×${spec.integratedNic.portSpeedG}G On-Die`,
-          false
-        );
-        this.textures.push(retTex);
-        const zoneStartX = dpuSlots > 0 ? -0.14 : -0.40;
-        const zoneEndX = 0.42;
-        const barW = zoneEndX - zoneStartX;
-        const barCx = (zoneStartX + zoneEndX) / 2;
-
-        // Retimer / UBB Breakout Mezzanine Board
-        this._addItem('box', [barCx, pcbY + 0.014, nicBayZ + 0.02], [barW, 0.018, 0.14], [0.12, 0.24, 0.32], { specPower: 48, specStrength: 0.6 });
-        this._addItem('topQuad', [barCx, pcbY + 0.025, nicBayZ + 0.02], [Math.min(0.28, barW * 0.55), 1, 0.12], [1, 1, 1], { tex: retTex, specPower: 52, specStrength: 0.5 });
-
-        // High-speed internal copper trace buses & aligned Front OSFP cages
-        for (let i = 0; i < intPorts; i++) {
-          const px = zoneStartX + 0.04 + (i / Math.max(1, intPorts - 1)) * (barW - 0.08);
-          this._addItem('box', [px, pcbY + 0.018, 0.40], [0.016, 0.010, 0.24], [0.85, 0.58, 0.24], { specPower: 72, specStrength: 0.85 });
-          this._addItem('box', [px, midY - 0.01, D / 2 + 0.022], [0.036, 0.024, 0.048], [0.68, 0.72, 0.78], { specPower: 75, specStrength: 0.9 });
-          this._addItem('box', [px, midY - 0.01, D / 2 + 0.048], [0.026, 0.008, 0.006], accentRgb, { emissive: 0.7 });
-        }
-      }
-      // Note: If a compute tray has NO NIC and NO On-Die NIC, we intentionally render NO OSFP cages (physically honest!)
-    } else if (spec.category.startsWith('switch')) {
+    if (spec.category.startsWith('switch')) {
       // Switch Mainboard PCB + Massive Central Switch Silicon Heatsink/Coldplate!
       const pcbY = baseY + 0.022;
       this._addItem('topQuad', [0, pcbY, 0], [W - 0.06, 1, D - 0.08], [1, 1, 1], { tex: pcbTex, specPower: 28, specStrength: 0.25 });
@@ -10757,17 +11407,47 @@ class Viewer3DController {
       btn.addEventListener('click', () => {
         const c = btn.dataset.cam;
         this.autoRotate = false;
-        if (c === 'iso') { this.tYaw = 0.58; this.tPitch = 0.32; }
-        else if (c === 'front') { this.tYaw = 0.0; this.tPitch = 0.06; }
-        else if (c === 'rear') { this.tYaw = Math.PI; this.tPitch = 0.12; }
+        if (c === 'iso') { this.tYaw = this.isComponentMode ? -0.60 : 0.58; this.tPitch = this.isComponentMode ? 0.44 : 0.32; }
+        else if (c === 'front') { this.tYaw = 0.0; this.tPitch = 0.08; }
+        else if (c === 'rear') { this.tYaw = Math.PI; this.tPitch = 0.14; }
         else if (c === 'top') { this.tYaw = 0.0; this.tPitch = 1.38; }
-        this.tTarget = [0, 0, 0];
+        this.tTarget = [this.isComponentMode ? 0.05 : 0, this.isComponentMode ? 0.06 + this.explodeTarget * 0.20 : 0, 0];
       });
     });
 
-    this.containerEl.querySelector('#toggleExplodeBtn')?.addEventListener('click', (e) => {
+    const expSlider = this.containerEl.querySelector('#v3dExplodeRange');
+    const expReadout = this.containerEl.querySelector('#v3dExplodeReadout');
+    const expBtn = this.containerEl.querySelector('#toggleExplodeBtn');
+
+    if (expSlider) {
+      expSlider.addEventListener('input', () => {
+        const pct = Number(expSlider.value);
+        this.explodeTarget = pct / 100;
+        this.exploded = pct > 5;
+        if (expReadout) expReadout.textContent = `${pct}%`;
+        if (expBtn) {
+          expBtn.classList.toggle('active-topo', this.exploded);
+          expBtn.textContent = this.exploded ? '組裝還原' : '爆炸拆解';
+        }
+        const f = this.activeFrame || { targetY: 0, expLiftY: 0.28, dist: 2.15 };
+        this.tTarget[1] = f.targetY + this.explodeTarget * f.expLiftY;
+        this.tDist = f.dist + this.explodeTarget * 0.55;
+      });
+    }
+
+    expBtn?.addEventListener('click', (e) => {
       this.exploded = !this.exploded;
+      this.explodeTarget = this.exploded ? (expSlider ? 0.82 : 1.0) : 0.0;
       e.currentTarget.classList.toggle('active-topo', this.exploded);
+      if (expSlider) {
+        const pct = Math.round(this.explodeTarget * 100);
+        expSlider.value = String(pct);
+        if (expReadout) expReadout.textContent = `${pct}%`;
+        e.currentTarget.textContent = this.exploded ? '組裝還原' : '爆炸拆解';
+        const f = this.activeFrame || { targetY: 0, expLiftY: 0.28, dist: 2.15 };
+        this.tTarget[1] = f.targetY + this.explodeTarget * f.expLiftY;
+        this.tDist = f.dist + this.explodeTarget * 0.55;
+      }
     });
 
     this.containerEl.querySelector('#toggleAutoRotBtn')?.addEventListener('click', (e) => {
@@ -10853,14 +11533,19 @@ class Viewer3DController {
       this.target[1] += (this.tTarget[1] - this.target[1]) * 0.14;
       this.target[2] += (this.tTarget[2] - this.target[2]) * 0.14;
 
-      const expTarget = this.exploded ? 1.0 : 0.0;
+      const expTarget = this.explodeTarget;
       this.explodeAmount += (expTarget - this.explodeAmount) * 0.12;
 
       const gl = this.gl;
       const isLight = this.store.getState().theme === 'light';
       gl.viewport(0, 0, cw, ch);
-      if (isLight) gl.clearColor(0.90, 0.93, 0.96, 1.0);
-      else gl.clearColor(0.035, 0.055, 0.095, 1.0);
+      if (this.isComponentMode) {
+        if (isLight) gl.clearColor(0.955, 0.965, 0.980, 1.0);
+        else gl.clearColor(0.060, 0.080, 0.120, 1.0);
+      } else {
+        if (isLight) gl.clearColor(0.90, 0.93, 0.96, 1.0);
+        else gl.clearColor(0.035, 0.055, 0.095, 1.0);
+      }
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
       gl.useProgram(this.program);
@@ -10870,15 +11555,17 @@ class Viewer3DController {
         this.target[1] + this.dist * Math.sin(this.pitch),
         this.target[2] + this.dist * Math.cos(this.pitch) * Math.cos(this.yaw),
       ];
-      const proj = mat4Perspective((42 * Math.PI) / 180, cw / ch, 0.08, 80.0);
+      const proj = mat4Perspective((this.isComponentMode ? 36 : 42) * Math.PI / 180, cw / ch, 0.08, 80.0);
       const view = mat4LookAt(eye, this.target, [0, 1, 0]);
       const vp = mat4Multiply(proj, view);
 
       gl.uniform3fv(this.loc.uCamPos, eye);
       gl.uniform3fv(this.loc.uSkyColor, isLight ? [1.0, 1.0, 1.0] : [0.72, 0.84, 1.0]);
       gl.uniform3fv(this.loc.uGroundColor, isLight ? [0.68, 0.72, 0.78] : [0.18, 0.22, 0.30]);
+      gl.uniform1f(this.loc.uStudioMode, this.isComponentMode ? 1.0 : 0.0);
+      gl.uniform1f(this.loc.uStudioLight, isLight ? 1.0 : 0.0);
 
-      // Draw opaque pass first, then translucent pass (glass panels / lifted lid)
+      // Draw opaque pass first, then translucent pass (glass panels / contact shadow / lifted lid)
       const opaque = [];
       const translucent = [];
       for (const it of this.drawList) {
@@ -10900,11 +11587,16 @@ class Viewer3DController {
     const mesh = this.meshes[it.mesh];
     if (!mesh) return;
 
-    const tx = it.pos[0];
-    const ty = it.pos[1] + (it.lidFactor ? this.explodeAmount * 0.26 : 0);
-    const tz = it.pos[2] + (it.slideFactor ? this.explodeAmount * it.slideFactor : 0);
+    const ex = it.explodeVec ? it.explodeVec[0] * this.explodeAmount : 0;
+    const ey = it.explodeVec ? it.explodeVec[1] * this.explodeAmount : 0;
+    const ez = it.explodeVec ? it.explodeVec[2] * this.explodeAmount : 0;
 
-    const model = mat4TRS(tx, ty, tz, it.scale[0], it.scale[1], it.scale[2], it.rotY);
+    const tx = it.pos[0] + ex;
+    const ty = it.pos[1] + ey + (it.lidFactor ? this.explodeAmount * 0.26 : 0);
+    const tz = it.pos[2] + ez + (it.slideFactor ? this.explodeAmount * it.slideFactor : 0);
+
+    const r = it.rot || [0, 0, 0];
+    const model = mat4TRS(tx, ty, tz, it.scale[0], it.scale[1], it.scale[2], r[0], r[1], r[2]);
     const mvp = mat4Multiply(vp, model);
 
     gl.uniformMatrix4fv(this.loc.uModel, false, model);
@@ -10914,6 +11606,8 @@ class Viewer3DController {
     gl.uniform1f(this.loc.uSpecPower, it.specPower);
     gl.uniform1f(this.loc.uSpecStrength, it.specStrength);
     gl.uniform1f(this.loc.uEmissive, it.emissive);
+    gl.uniform1f(this.loc.uMetal, it.metal);
+    gl.uniform1f(this.loc.uRough, it.rough);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, it.tex || this.dummyTex);
